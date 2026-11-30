@@ -34,7 +34,7 @@ A view that is **folded on the fly from the events**. In this stack there is **n
 migration, no table, no materialised projection**: you read and reduce.
 
 ```
-Context.read(args)  →  Library.StateView.read(db, ReadModel, args)
+Context.read(args)  →  Datumo.StateView.read(db, ReadModel, args)
                               1. Reader.read(db, ReadModel.query(args))
                               2. fold with ReadModel.initial_state/0 + ReadModel.apply_event/2
                               3. ReadModel.next_query(state) → read what's new, fold again (optional)
@@ -67,7 +67,7 @@ Two files, not four: `read_model.ex` and `context.ex`. No command, no event.
 
 ```elixir
 defmodule Library.Slices.<Slice>.ReadModel do
-  @behaviour Library.StateView
+  @behaviour Datumo.StateView
 
   @impl true
   def query(<key>) do
@@ -199,14 +199,14 @@ may not be what the screen wants.
 defmodule Library.Slices.<Slice>.Context do
   alias Library.Slices.<Slice>.ReadModel
 
-  def read(<key>), do: Library.StateView.read(Library.Application.fact_db(), ReadModel, <key>)
+  def read(<key>), do: Datumo.StateView.read(Library.Application.fact_db(), ReadModel, <key>)
 end
 ```
 
 Always `read`: `read/1` with the read model's args, `read/0` when it takes
-none (`Library.StateView.read(db, ReadModel, nil)`).
+none (`Datumo.StateView.read(db, ReadModel, nil)`).
 
-One line. `StateView.read/3` reads through `Library.Reader` (indexes, never a
+One line. `StateView.read/3` reads through `Datumo.Reader` (indexes, never a
 ledger scan), follows `next_query/1` and calls `project/2`.
 
 **A TODO queue — a read model that feeds an AUTOMATION — exposes `pending/0`**,
@@ -215,7 +215,7 @@ this slice exists (see `/build-automation` Step 1). If what's pending depends on
 the date, the `Context` reads the clock and passes it in; `ReadModel` stays pure.
 
 ```elixir
-def pending, do: Library.StateView.read(Library.Application.fact_db(), ReadModel, Date.utc_today())
+def pending, do: Datumo.StateView.read(Library.Application.fact_db(), ReadModel, Date.utc_today())
 ```
 
 `test/library/automation_queue_test.exs` fails if a processor's queue is built
@@ -234,7 +234,7 @@ text and rendering decisions belong to the screen, not the model.
 defmodule Library.Slices.<Slice>.CoreTest do
   use ExUnit.Case, async: true
 
-  import Library.Scenario
+  import Datumo.Scenario
 
   alias Library.Slices.<Slice>.ReadModel
   alias Library.Slices.<OtherSlice>.<EventA>
@@ -256,7 +256,7 @@ end
   `slice.json`.
 - **`given`, `read`, `expect` — and nothing else.** No helper functions in the
   test; every event written out. `read/3` runs the same code as
-  `Library.StateView.read/3` — `query/1`, `next_query/1`, the fold and
+  `Datumo.StateView.read/3` — `query/1`, `next_query/1`, the fold and
   `project/2` — over the `given`, stored with the production tags. A query that
   doesn't select an event the scenario needs fails it, and the failure lists the
   `given` events nothing read. No store, no `Context`.
@@ -293,7 +293,7 @@ mix test test/library/slices/<slice>/
 - [ ] `query/1` names **every** event type that appears in the `mapping:` values.
 - [ ] The `derived:` fields are computed, not stored.
 - [ ] Every `specifications[]` has its `describe`.
-- [ ] Reads go through `Library.Reader.read/2`, not `Fact.read/2`.
+- [ ] Reads go through `Datumo.Reader.read/2`, not `Fact.read/2`.
 - [ ] If the slice has `screens`, you have **not** written an interface: you have
       written the **screen brief** at `docs/screens/<slice>.md`, as
       `.build-kit/CLAUDE.md` requires.

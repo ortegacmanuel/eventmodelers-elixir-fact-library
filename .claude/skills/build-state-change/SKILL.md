@@ -25,7 +25,7 @@ Context.execute(params)  →  Decide.execute(db, Decider, cmd)
                               1. Reader.read(db, Decider.query(cmd))   → events
                               2. Enum.reduce(…, Decider.apply_event/2) → state
                               3. Decider.execute(cmd, state)           → {:ok, [ev]} | {:error, m}
-                              4. Library.Event.to_event/1                → maps
+                              4. Datumo.Event.to_event/1                → maps
                               5. Fact.append(db, …, {append_condition, pos})
                               6. wait until the write is visible
 ```
@@ -63,7 +63,7 @@ Pull out:
 
 ```elixir
 defmodule Library.Slices.<Slice>.<Slice> do
-  use Library.Command
+  use Datumo.Command
 
   embedded_schema do
     field :<entity>_id, :string
@@ -73,9 +73,9 @@ defmodule Library.Slices.<Slice>.<Slice> do
 end
 ```
 
-That's the whole file. `use Library.Command` (`lib/library/command.ex`) gives it
+That's the whole file. `use Datumo.Command` (`lib/library/command.ex`) gives it
 `new/2` and `changeset/2`: **every field is required** unless named in
-`optional:` — `use Library.Command, optional: [:field_b]` for the fields with
+`optional:` — `use Datumo.Command, optional: [:field_b]` for the fields with
 `optional: true` on the board.
 
 **The fields are the ones in `commands[].fields[]` in `snake_case`**, plus the
@@ -129,7 +129,7 @@ isn't in the code".
 
 ```elixir
 defmodule Library.Slices.<Slice>.<Event> do
-  @derive {Library.Event,
+  @derive {Datumo.Event,
            type: "<Event>",
            tags: [:<entity>_id, :<other>_id, <sub>: [:<field>, "<subId>"]]}
   defstruct [:<entity>_id, :<other>_id, :<field>, :field_a]
@@ -137,7 +137,7 @@ end
 ```
 
 That's the whole file: the struct with every field in `events[].fields[]`, in
-`snake_case`, and its declaration. `Library.Event` (`lib/library/event.ex`)
+`snake_case`, and its declaration. `Datumo.Event` (`lib/library/event.ex`)
 builds `%{type:, data:, tags:}` from it. `defstruct`, not a schema: nothing
 casts an event, and other slices read it as a raw map.
 
@@ -195,7 +195,7 @@ against `slice.json`.
 
 ```elixir
 defmodule Library.Slices.<Slice>.Decider do
-  use Library.StateChange
+  use Datumo.StateChange
 
   alias Library.Slices.<Slice>.{<Command>, <Event>}
 
@@ -306,7 +306,7 @@ defmodule Library.Slices.<Slice>.Context do
   end
 
   defp write(cmd) do
-    Library.Decide.execute(Library.Application.fact_db(), Decider, cmd)
+    Datumo.Decide.execute(Library.Application.fact_db(), Decider, cmd)
   rescue
     e in RuntimeError ->
       Logger.error("could not write: #{Exception.message(e)}")
@@ -392,7 +392,7 @@ the board first. `scenario_tests_test.exs` checks the titles against
 defmodule Library.Slices.<Slice>.CoreTest do
   use ExUnit.Case, async: true
 
-  import Library.Scenario
+  import Datumo.Scenario
 
   alias Library.Slices.<Slice>.{<Command>, <Event>, Decider}
   alias Library.Slices.<OtherSlice>.<GivenEvent>
@@ -420,17 +420,17 @@ test (`cmd()`, `given_event()`, a private fold): each scenario reads like the
 board's, with the command and every event written out. Module attributes for an
 id repeated across scenarios are fine.
 
-Why the scenario goes through `Library.Scenario` instead of folding the `given` by
+Why the scenario goes through `Datumo.Scenario` instead of folding the `given` by
 hand: in production the decision only sees what `query/1` reads. `decide/3`
-stores the `given` the way `Library.Decide` appends — through
-`Library.Event.to_event/1`, so with the production tags — and runs the production
+stores the `given` the way `Datumo.Decide` appends — through
+`Datumo.Event.to_event/1`, so with the production tags — and runs the production
 read-and-fold loop over it, `query/1` and `next_query/1` included. A query that
 forgets a type, asks for the wrong tag or misses a follow-up fails the scenario
 that needs it, and the failure lists the `given` events nothing read.
 
 Rules:
 
-- **The `Decider` through `Library.Scenario` only.** No store, no `Context`, no
+- **The `Decider` through `Datumo.Scenario` only.** No store, no `Context`, no
   `ConnCase`, and never `Decider.execute/2` on a hand-folded state.
 - **The data comes from `specifications[].given/when/then[].fields[].example`**,
   literally. Don't invent values: the board's are usually measured.
@@ -444,7 +444,7 @@ Rules:
   pins down; a list must have exactly the elements the scenario has.
 - A `SPEC_ERROR` scenario is a domain rule: `|> expect({:error, :<reason>})`.
 - The tags are pinned down by `event_spec_test.exs` against the board; no
-  per-slice test of `Library.Event.to_event/1` is needed.
+  per-slice test of `Datumo.Event.to_event/1` is needed.
 - **Never compare `Map.keys/1` against a list** — the order isn't guaranteed and
   the assertion fails intermittently. Use `MapSet`.
 - **A fixture must never invent the shape of its own input.** Board examples are
@@ -475,14 +475,14 @@ Never commit with warnings.
 ## Final check against `slice.json`
 
 - [ ] Every field in `commands[].fields[]` is in the command's `embedded_schema`.
-- [ ] The command is `use Library.Command` + `embedded_schema`; only the
+- [ ] The command is `use Datumo.Command` + `embedded_schema`; only the
       `optional: true` fields in `optional:`; no shape rule the schema or the
       description doesn't state; no messages.
 - [ ] `context.ex` builds the command with `new/2` before calling `Decide`.
 - [ ] Every field in `events[].fields[]` is in the event struct.
 - [ ] No invented fields — except the generated ones from step 3.
 - [ ] No `@moduledoc`, no `@doc`, no comment restating the board (`.build-kit/CLAUDE.md`, "No prose in slices").
-- [ ] The event is `@derive {Library.Event, type:, tags:}` + `defstruct`; `type:`
+- [ ] The event is `@derive {Datumo.Event, type:, tags:}` + `defstruct`; `type:`
       is the board's title; every `idAttribute: true` / `tag: true` field or
       subfield is in `tags:`, and nothing else.
 - [ ] Every `specifications[]` has its `describe` in the test.

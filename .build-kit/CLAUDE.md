@@ -53,12 +53,12 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
   `next_query` and an overridden `append_condition`. A `ReadModel`: `query`,
   `initial_state`, `apply_event`, and when needed `next_query` and `project`.
   No other `def` or `defp`; `slice_contract_test.exs` enforces it.
-- **Every read model goes through `Library.StateView.read/3`**: `context.ex` is
+- **Every read model goes through `Datumo.StateView.read/3`**: `context.ex` is
   one line.
-- **Every write goes through `Library.Decide.execute/4`.** Never call
+- **Every write goes through `Datumo.Decide.execute/4`.** Never call
   `Fact.append` directly: `Decide` is what retries on concurrency conflicts and
   what waits until the write is visible.
-- **Every read goes through `Library.Reader.read/2`**, not `Fact.read` directly:
+- **Every read goes through `Datumo.Reader.read/2`**, not `Fact.read` directly:
   it picks an index instead of scanning the ledger.
 - **A slice names only itself, the framework and the declared domain
   modules.** Slices share only the events — their type and fields as on the
@@ -90,7 +90,7 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
     events, or the `SPEC_ERROR`'s atom;
   - a read slice: `given(events) |> read(ReadModel, args) |> expect(then)`.
 
-  `given`, `decide`, `read` and `expect` come from `Library.Scenario`
+  `given`, `decide`, `read` and `expect` come from `Datumo.Scenario`
   (`test/support/scenario.ex`): the `given` is stored with the production tags
   and read through the slice's own `query/1` and `next_query/1`, so a wrong
   query fails the scenario. No helper functions in the tests, and never a
@@ -207,7 +207,7 @@ So the board's `SPEC_ERROR` scenarios are **domain rules**, and the shape of a
 command is not on the board as scenarios — it is in the command's
 `fields[]`. The build splits along the same line:
 
-- **Shape → the command.** A command is `use Library.Command` plus an
+- **Shape → the command.** A command is `use Datumo.Command` plus an
   `embedded_schema` with the board's fields: every field is required unless
   it's `optional: true` on the board. `<Command>.new/2` returns `{:ok, cmd}` or
   `{:error, %Ecto.Changeset{}}`. A closed list or a format stated in the
@@ -363,9 +363,9 @@ holds presentation only.
 ```
 lib/library/slices/<slice>/
 ├── <slice>.ex         # command struct         (write slices only)
-├── <event>.ex         # @derive {Library.Event, type:, tags:} + defstruct
-├── decider.ex         # use Library.StateChange — the invariants (write slices)
-├── read_model.ex      # @behaviour Library.StateView — the fold    (read slices)
+├── <event>.ex         # @derive {Datumo.Event, type:, tags:} + defstruct
+├── decider.ex         # use Datumo.StateChange — the invariants (write slices)
+├── read_model.ex      # @behaviour Datumo.StateView — the fold    (read slices)
 ├── context.ex         # public API: generate, build, Decide.execute
 └── processor.ex       # automations only: GenServer polling the TODO queue
 
