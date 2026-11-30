@@ -42,7 +42,7 @@ defmodule Library.MixProject do
     [
       # The event store: files, no database.
       # The framework: decide, read, events, commands, scenarios.
-      {:datumo, "~> 0.3"},
+      {:datumo, "~> 0.4"},
       {:fact, "~> 0.4.2"},
       # Ecto WITHOUT a database: only `Ecto.Changeset` over `embedded_schema`,
       # to cast and validate commands and to drive Phoenix forms. No
@@ -96,8 +96,8 @@ defmodule Library.MixProject do
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
-      setup: ["deps.get", "fact.setup", "assets.setup", "assets.build"],
-      # **`fact.setup` goes in all three.** Without the store created,
+      setup: ["deps.get", "datumo.setup", "assets.setup", "assets.build"],
+      # **`datumo.setup` goes in all three.** Without the store created,
       # `Library.Application.fact_db/0` raises after two seconds and takes down
       # whatever the caller was doing — and the first time it bites is on
       # `mix phx.server`, where it looks like a LiveView crash.
@@ -108,10 +108,8 @@ defmodule Library.MixProject do
       # on every run — in the project this kit came from it reached 832 MB and
       # 207,088 files, and the suite went from ~95 s to ~430 s with barely any
       # new tests.
-      test: ["fact.reset", "fact.setup", "test"],
-      "phx.server": ["fact.setup", "phx.server"],
-      "fact.setup": &fact_setup/1,
-      "fact.reset": &fact_reset/1,
+      test: ["datumo.reset", "datumo.setup", "test"],
+      "phx.server": ["datumo.setup", "phx.server"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind library", "esbuild library"],
       "assets.deploy": [
@@ -121,23 +119,5 @@ defmodule Library.MixProject do
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
-  end
-
-  # Deletes the test event store. Only in `:test`: dev and production stores
-  # are never touched.
-  defp fact_reset(_) do
-    fact_path = Application.get_env(:library, :fact_path, "data/fact_db")
-
-    if Mix.env() == :test and String.contains?(fact_path, "test") do
-      File.rm_rf!(fact_path)
-    end
-  end
-
-  defp fact_setup(_) do
-    fact_path = Application.get_env(:library, :fact_path, "data/fact_db")
-
-    unless File.exists?(Path.join(fact_path, ".bootstrap")) do
-      Mix.Task.run("fact.create", ["--path", fact_path, "--name", "fact_db"])
-    end
   end
 end

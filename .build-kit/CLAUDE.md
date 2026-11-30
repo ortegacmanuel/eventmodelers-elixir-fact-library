@@ -105,7 +105,7 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
   TODO queue, an adapter — carries `@moduletag :extra`. The default suite
   excludes it; run it with `mix test --include extra`.
 - The test `fact` store is emptied at the start of every `mix test`
-  (`fact.reset`). The whole suite takes seconds: there is no reason to skip it.
+  (`datumo.reset`). The whole suite takes seconds: there is no reason to skip it.
 
 ## Building a slice
 
