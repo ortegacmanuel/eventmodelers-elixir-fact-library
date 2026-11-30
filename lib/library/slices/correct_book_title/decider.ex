@@ -5,8 +5,8 @@ defmodule Library.Slices.CorrectBookTitle.Decider do
 
   @impl true
   def query(%CorrectBookTitle{} = cmd) do
-    Fact.QueryItem.types(["BookAdded"])
-    |> Fact.QueryItem.tags(["book:#{cmd.book_id}"])
+    Datumo.Query.types(["BookAdded"])
+    |> Datumo.Query.tags(["book:#{cmd.book_id}"])
   end
 
   @impl true

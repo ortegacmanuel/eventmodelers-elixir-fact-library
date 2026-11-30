@@ -4,7 +4,7 @@ defmodule Library.Slices.Catalogue.ReadModel do
   # The whole catalogue, every book: read by types, not scoped by a book: tag.
   @impl true
   def query(_args) do
-    Fact.QueryItem.types(["BookAdded", "BookTitleCorrected", "BookLent", "BookReturned"])
+    Datumo.Query.types(["BookAdded", "BookTitleCorrected", "BookLent", "BookReturned"])
   end
 
   @impl true

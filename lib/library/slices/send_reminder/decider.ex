@@ -5,8 +5,8 @@ defmodule Library.Slices.SendReminder.Decider do
 
   @impl true
   def query(%SendReminder{} = cmd) do
-    Fact.QueryItem.types(["BookReturned", "ReminderSent"])
-    |> Fact.QueryItem.tags(["loan:#{cmd.loan_id}"])
+    Datumo.Query.types(["BookReturned", "ReminderSent"])
+    |> Datumo.Query.tags(["loan:#{cmd.loan_id}"])
   end
 
   @impl true

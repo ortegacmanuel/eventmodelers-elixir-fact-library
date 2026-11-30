@@ -4,7 +4,7 @@ defmodule Library.Slices.OverdueLoansToRemind.ReadModel do
   # A TODO queue for the reminder processor: read by types, not scoped by a tag.
   @impl true
   def query(_today) do
-    Fact.QueryItem.types(["BookLent", "BookReturned", "ReminderSent"])
+    Datumo.Query.types(["BookLent", "BookReturned", "ReminderSent"])
   end
 
   @impl true

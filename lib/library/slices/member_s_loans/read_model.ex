@@ -3,8 +3,8 @@ defmodule Library.Slices.MemberSLoans.ReadModel do
 
   @impl true
   def query(member_id) do
-    Fact.QueryItem.types(["BookLent", "BookReturned"])
-    |> Fact.QueryItem.tags(["member:#{member_id}"])
+    Datumo.Query.types(["BookLent", "BookReturned"])
+    |> Datumo.Query.tags(["member:#{member_id}"])
   end
 
   # The titles live on book:-tagged events only, so each lent book is read in a second round.
@@ -12,8 +12,8 @@ defmodule Library.Slices.MemberSLoans.ReadModel do
   def next_query(state) do
     for {_loan_id, loan} <- state.loans,
         do:
-          Fact.QueryItem.types(["BookAdded", "BookTitleCorrected"])
-          |> Fact.QueryItem.tags(["book:#{loan.book_id}"])
+          Datumo.Query.types(["BookAdded", "BookTitleCorrected"])
+          |> Datumo.Query.tags(["book:#{loan.book_id}"])
   end
 
   @impl true

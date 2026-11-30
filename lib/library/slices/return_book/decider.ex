@@ -5,8 +5,8 @@ defmodule Library.Slices.ReturnBook.Decider do
 
   @impl true
   def query(%ReturnBook{} = cmd) do
-    Fact.QueryItem.types(["BookLent", "BookReturned"])
-    |> Fact.QueryItem.tags(["book:#{cmd.book_id}"])
+    Datumo.Query.types(["BookLent", "BookReturned"])
+    |> Datumo.Query.tags(["book:#{cmd.book_id}"])
   end
 
   @impl true

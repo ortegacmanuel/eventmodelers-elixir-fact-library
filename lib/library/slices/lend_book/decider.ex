@@ -10,10 +10,10 @@ defmodule Library.Slices.LendBook.Decider do
   @impl true
   def query(%LendBook{} = cmd) do
     [
-      Fact.QueryItem.types(["BookAdded", "BookLent", "BookReturned"])
-      |> Fact.QueryItem.tags(["book:#{cmd.book_id}"]),
-      Fact.QueryItem.types(["BookLent", "BookReturned"])
-      |> Fact.QueryItem.tags(["member:#{cmd.member_id}"])
+      Datumo.Query.types(["BookAdded", "BookLent", "BookReturned"])
+      |> Datumo.Query.tags(["book:#{cmd.book_id}"]),
+      Datumo.Query.types(["BookLent", "BookReturned"])
+      |> Datumo.Query.tags(["member:#{cmd.member_id}"])
     ]
   end
 
