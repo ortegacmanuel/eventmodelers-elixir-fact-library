@@ -1,5 +1,5 @@
 defmodule Library.Slices.LendBook.LendBook do
-  use Library.Command
+  use Datumo.Command
 
   embedded_schema do
     field :loan_id, :string

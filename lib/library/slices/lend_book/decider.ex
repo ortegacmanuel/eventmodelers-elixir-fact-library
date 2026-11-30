@@ -1,5 +1,5 @@
 defmodule Library.Slices.LendBook.Decider do
-  use Library.StateChange
+  use Datumo.StateChange
 
   alias Library.Slices.LendBook.{BookLent, LendBook}
 

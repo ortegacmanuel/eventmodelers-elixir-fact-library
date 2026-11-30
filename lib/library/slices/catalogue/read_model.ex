@@ -1,5 +1,5 @@
 defmodule Library.Slices.Catalogue.ReadModel do
-  @behaviour Library.StateView
+  @behaviour Datumo.StateView
 
   # The whole catalogue, every book: read by types, not scoped by a book: tag.
   @impl true

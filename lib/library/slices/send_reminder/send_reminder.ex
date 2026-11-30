@@ -1,5 +1,5 @@
 defmodule Library.Slices.SendReminder.SendReminder do
-  use Library.Command
+  use Datumo.Command
 
   embedded_schema do
     field :loan_id, :string

@@ -1,5 +1,5 @@
 defmodule Library.Slices.CorrectBookTitle.CorrectBookTitle do
-  use Library.Command
+  use Datumo.Command
 
   embedded_schema do
     field :book_id, :string

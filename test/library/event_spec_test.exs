@@ -22,12 +22,12 @@ defmodule Library.EventSpecTest do
 
   defp impls do
     structs =
-      case Library.Event.__protocol__(:impls) do
+      case Datumo.Event.__protocol__(:impls) do
         {:consolidated, structs} -> structs
-        :not_consolidated -> Protocol.extract_impls(Library.Event, [Mix.Project.compile_path()])
+        :not_consolidated -> Protocol.extract_impls(Datumo.Event, [Mix.Project.compile_path()])
       end
 
-    for s <- structs, s != Any, do: Module.concat(Library.Event, s)
+    for s <- structs, s != Any, do: Module.concat(Datumo.Event, s)
   end
 
   defp board_events do

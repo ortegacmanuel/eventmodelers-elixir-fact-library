@@ -1,5 +1,5 @@
 defmodule Library.Slices.CorrectBookTitle.Decider do
-  use Library.StateChange
+  use Datumo.StateChange
 
   alias Library.Slices.CorrectBookTitle.{BookTitleCorrected, CorrectBookTitle}
 

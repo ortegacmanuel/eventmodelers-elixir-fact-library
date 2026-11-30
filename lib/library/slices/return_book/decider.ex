@@ -1,5 +1,5 @@
 defmodule Library.Slices.ReturnBook.Decider do
-  use Library.StateChange
+  use Datumo.StateChange
 
   alias Library.Slices.ReturnBook.{BookReturned, ReturnBook}
 

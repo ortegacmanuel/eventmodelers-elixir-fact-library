@@ -24,7 +24,7 @@ defmodule Library.SliceIsolationTest do
       for name <- @domain,
           file = "lib/library/#{Macro.underscore(name)}.ex",
           {pattern, what} <- [
-            {~r/\bFact\.|Library\.Reader|Library\.Decide/, "reads the store"},
+            {~r/\bFact\.|Datumo\.Reader|Datumo\.Decide/, "reads the store"},
             {~r/\bapply_event\b|"event_type"/, "folds events"},
             {~r/utc_now|utc_today/, "reads the clock"}
           ],

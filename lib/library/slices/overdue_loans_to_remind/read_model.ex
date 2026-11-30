@@ -1,5 +1,5 @@
 defmodule Library.Slices.OverdueLoansToRemind.ReadModel do
-  @behaviour Library.StateView
+  @behaviour Datumo.StateView
 
   # A TODO queue for the reminder processor: read by types, not scoped by a tag.
   @impl true

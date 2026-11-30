@@ -1,5 +1,5 @@
 defmodule Library.Slices.MemberSLoans.ReadModel do
-  @behaviour Library.StateView
+  @behaviour Datumo.StateView
 
   @impl true
   def query(member_id) do

@@ -1,5 +1,5 @@
 defmodule Library.Slices.SendReminder.Decider do
-  use Library.StateChange
+  use Datumo.StateChange
 
   alias Library.Slices.SendReminder.{ReminderSent, SendReminder}
 

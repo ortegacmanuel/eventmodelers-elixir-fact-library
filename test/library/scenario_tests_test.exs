@@ -13,7 +13,7 @@ defmodule Library.ScenarioTestsTest do
     assert offences == [], Enum.join(offences, "\n")
   end
 
-  # A scenario reads its `given` through the slice's own query (Library.Scenario).
+  # A scenario reads its `given` through the slice's own query (Datumo.Scenario).
   # A helper function or a direct call to the Decider or ReadModel would let a
   # test fold events by hand, past a query that doesn't select them.
   test "a scenario is given |> decide or read |> expect, with no helpers" do
@@ -42,9 +42,9 @@ defmodule Library.ScenarioTestsTest do
           do: "calls #{module}.#{fun} directly; use decide/3 or read/3"
 
     import =
-      if source =~ ~r/^\s*import Library\.Scenario\b/m,
+      if source =~ ~r/^\s*import Datumo\.Scenario\b/m,
         do: [],
-        else: ["doesn't import Library.Scenario"]
+        else: ["doesn't import Datumo.Scenario"]
 
     helpers ++ direct ++ import
   end

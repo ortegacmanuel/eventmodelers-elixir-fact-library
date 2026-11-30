@@ -41,6 +41,8 @@ defmodule Library.MixProject do
   defp deps do
     [
       # The event store: files, no database.
+      # The framework: decide, read, events, commands, scenarios.
+      {:datumo, path: "../datumo"},
       {:fact, "~> 0.4.2"},
       # Ecto WITHOUT a database: only `Ecto.Changeset` over `embedded_schema`,
       # to cast and validate commands and to drive Phoenix forms. No

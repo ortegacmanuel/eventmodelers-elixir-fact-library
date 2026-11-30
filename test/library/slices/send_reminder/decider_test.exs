@@ -1,7 +1,7 @@
 defmodule Library.Slices.SendReminder.CoreTest do
   use ExUnit.Case, async: true
 
-  import Library.Scenario
+  import Datumo.Scenario
 
   alias Library.Slices.SendReminder.{Decider, ReminderSent, SendReminder}
 

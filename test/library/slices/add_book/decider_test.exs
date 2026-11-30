@@ -1,7 +1,7 @@
 defmodule Library.Slices.AddBook.CoreTest do
   use ExUnit.Case, async: true
 
-  import Library.Scenario
+  import Datumo.Scenario
 
   alias Library.Slices.AddBook.{AddBook, BookAdded, Decider}
 

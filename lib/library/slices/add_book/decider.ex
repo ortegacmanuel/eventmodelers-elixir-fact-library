@@ -1,5 +1,5 @@
 defmodule Library.Slices.AddBook.Decider do
-  use Library.StateChange
+  use Datumo.StateChange
 
   alias Library.Slices.AddBook.{AddBook, BookAdded}
 

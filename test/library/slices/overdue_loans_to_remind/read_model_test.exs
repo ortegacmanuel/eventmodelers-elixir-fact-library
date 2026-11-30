@@ -1,7 +1,7 @@
 defmodule Library.Slices.OverdueLoansToRemind.CoreTest do
   use ExUnit.Case, async: true
 
-  import Library.Scenario
+  import Datumo.Scenario
 
   alias Library.Slices.LendBook.BookLent
   alias Library.Slices.OverdueLoansToRemind.ReadModel
