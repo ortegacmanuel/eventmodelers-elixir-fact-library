@@ -1,0 +1,133 @@
+{
+  "datumo_model": 1,
+  "name": "biblioteca",
+  "produced_elsewhere": [],
+  "chapters": [
+    {
+      "name": "Lending library",
+      "slices": [
+        {
+          "name": "Add book",
+          "type": "state_change",
+          "command": {
+            "name": "AddBook"
+          },
+          "produces": [
+            {
+              "name": "BookAdded",
+              "tags": [
+                "book"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Catalogue",
+          "type": "state_view",
+          "read_model": {
+            "name": "Catalogue"
+          },
+          "reads": [
+            "BookAdded",
+            "BookLent",
+            "BookReturned",
+            "BookTitleCorrected"
+          ]
+        },
+        {
+          "name": "Correct book title",
+          "type": "state_change",
+          "command": {
+            "name": "CorrectBookTitle"
+          },
+          "produces": [
+            {
+              "name": "BookTitleCorrected",
+              "tags": [
+                "book"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lend book",
+          "type": "state_change",
+          "command": {
+            "name": "LendBook"
+          },
+          "produces": [
+            {
+              "name": "BookLent",
+              "tags": [
+                "book",
+                "loan",
+                "member"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Member's loans",
+          "type": "state_view",
+          "read_model": {
+            "name": "Member's loans"
+          },
+          "reads": [
+            "BookAdded",
+            "BookLent",
+            "BookReturned",
+            "BookTitleCorrected"
+          ]
+        },
+        {
+          "name": "Overdue loans to remind",
+          "type": "state_view",
+          "read_model": {
+            "name": "Overdue loans to remind"
+          },
+          "reads": [
+            "BookLent",
+            "BookReturned",
+            "ReminderSent"
+          ]
+        },
+        {
+          "name": "Return book",
+          "type": "state_change",
+          "command": {
+            "name": "ReturnBook"
+          },
+          "produces": [
+            {
+              "name": "BookReturned",
+              "tags": [
+                "book",
+                "loan",
+                "member"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Send reminder",
+          "type": "automation",
+          "processor": {
+            "name": "Reminder sender"
+          },
+          "todo": "Overdue loans to remind",
+          "command": {
+            "name": "SendReminder"
+          },
+          "produces": [
+            {
+              "name": "ReminderSent",
+              "tags": [
+                "loan"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

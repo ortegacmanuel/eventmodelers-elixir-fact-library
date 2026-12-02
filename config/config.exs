@@ -57,8 +57,10 @@ config :logger, :default_formatter,
 config :phoenix, :json_library, Jason
 
 # The architecture rules (`Datumo.Rules`). `model:` is the event model in code;
-# the `:board_model` rule and `mix datumo.validate` compare it with the board.
-config :library, Datumo.Rules, model: Library.Model
+# `reference:` the board as a Datumo model, written by
+# `node .build-kit/lib/datumo-reference.cjs`. The `:reference_model` rule and
+# `mix datumo.validate` compare the two.
+config :library, Datumo.Rules, model: Library.Model, reference: ".build-kit/model.json"
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
