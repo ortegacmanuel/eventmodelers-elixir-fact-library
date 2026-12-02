@@ -42,7 +42,7 @@ defmodule Library.MixProject do
     [
       # The event store: files, no database.
       # The framework: decide, read, events, commands, scenarios.
-      {:datumo, "~> 0.7"},
+      {:datumo, "~> 0.7.1"},
       {:fact, "~> 0.4.2"},
       # Ecto WITHOUT a database: only `Ecto.Changeset` over `embedded_schema`,
       # to cast and validate commands and to drive Phoenix forms. No

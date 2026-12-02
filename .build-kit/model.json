@@ -19,6 +19,16 @@
                 "book"
               ]
             }
+          ],
+          "scenarios": [
+            {
+              "name": "A book is added to the catalogue",
+              "given": [],
+              "when": "AddBook",
+              "then": [
+                "BookAdded"
+              ]
+            }
           ]
         },
         {
@@ -32,6 +42,35 @@
             "BookLent",
             "BookReturned",
             "BookTitleCorrected"
+          ],
+          "scenarios": [
+            {
+              "name": "Every added book, with whether it can be lent",
+              "given": [
+                "BookAdded",
+                "BookAdded",
+                "BookLent"
+              ]
+            },
+            {
+              "name": "A returned book is available again",
+              "given": [
+                "BookAdded",
+                "BookLent",
+                "BookReturned"
+              ]
+            },
+            {
+              "name": "A corrected title replaces the old one",
+              "given": [
+                "BookAdded",
+                "BookTitleCorrected"
+              ]
+            },
+            {
+              "name": "An empty library has an empty catalogue",
+              "given": []
+            }
           ]
         },
         {
@@ -46,6 +85,24 @@
               "tags": [
                 "book"
               ]
+            }
+          ],
+          "scenarios": [
+            {
+              "name": "The title of an added book is corrected",
+              "given": [
+                "BookAdded"
+              ],
+              "when": "CorrectBookTitle",
+              "then": [
+                "BookTitleCorrected"
+              ]
+            },
+            {
+              "name": "A book that was never added can't be corrected",
+              "given": [],
+              "when": "CorrectBookTitle",
+              "error": "book_not_found"
             }
           ]
         },
@@ -64,6 +121,68 @@
                 "member"
               ]
             }
+          ],
+          "scenarios": [
+            {
+              "name": "An added book is lent to a member",
+              "given": [
+                "BookAdded"
+              ],
+              "when": "LendBook",
+              "then": [
+                "BookLent"
+              ]
+            },
+            {
+              "name": "A book that was never added can't be lent",
+              "given": [],
+              "when": "LendBook",
+              "error": "book_not_found"
+            },
+            {
+              "name": "A book already lent can't be lent again",
+              "given": [
+                "BookAdded",
+                "BookLent"
+              ],
+              "when": "LendBook",
+              "error": "book_already_lent"
+            },
+            {
+              "name": "A returned book can be lent again",
+              "given": [
+                "BookAdded",
+                "BookLent",
+                "BookReturned"
+              ],
+              "when": "LendBook",
+              "then": [
+                "BookLent"
+              ]
+            },
+            {
+              "name": "A member holding 2 books can't borrow a third",
+              "given": [
+                "BookAdded",
+                "BookLent",
+                "BookLent"
+              ],
+              "when": "LendBook",
+              "error": "member_holds_two_books"
+            },
+            {
+              "name": "A member who returned one of 2 books can borrow another",
+              "given": [
+                "BookAdded",
+                "BookLent",
+                "BookLent",
+                "BookReturned"
+              ],
+              "when": "LendBook",
+              "then": [
+                "BookLent"
+              ]
+            }
           ]
         },
         {
@@ -77,6 +196,26 @@
             "BookLent",
             "BookReturned",
             "BookTitleCorrected"
+          ],
+          "scenarios": [
+            {
+              "name": "A member's open loans, with the book's current title",
+              "given": [
+                "BookAdded",
+                "BookTitleCorrected",
+                "BookLent",
+                "BookAdded",
+                "BookLent"
+              ]
+            },
+            {
+              "name": "A returned book leaves the member's loans",
+              "given": [
+                "BookAdded",
+                "BookLent",
+                "BookReturned"
+              ]
+            }
           ]
         },
         {
@@ -89,6 +228,29 @@
             "BookLent",
             "BookReturned",
             "ReminderSent"
+          ],
+          "scenarios": [
+            {
+              "name": "A loan past its due date waits for its reminder",
+              "given": [
+                "BookLent",
+                "BookLent"
+              ]
+            },
+            {
+              "name": "A reminded loan leaves the list",
+              "given": [
+                "BookLent",
+                "ReminderSent"
+              ]
+            },
+            {
+              "name": "A returned loan leaves the list",
+              "given": [
+                "BookLent",
+                "BookReturned"
+              ]
+            }
           ]
         },
         {
@@ -105,6 +267,35 @@
                 "loan",
                 "member"
               ]
+            }
+          ],
+          "scenarios": [
+            {
+              "name": "A lent book is returned",
+              "given": [
+                "BookLent"
+              ],
+              "when": "ReturnBook",
+              "then": [
+                "BookReturned"
+              ]
+            },
+            {
+              "name": "A book that isn't lent can't be returned",
+              "given": [
+                "BookAdded"
+              ],
+              "when": "ReturnBook",
+              "error": "book_not_lent"
+            },
+            {
+              "name": "A book already returned can't be returned twice",
+              "given": [
+                "BookLent",
+                "BookReturned"
+              ],
+              "when": "ReturnBook",
+              "error": "book_not_lent"
             }
           ]
         },
@@ -124,6 +315,36 @@
               "tags": [
                 "loan"
               ]
+            }
+          ],
+          "scenarios": [
+            {
+              "name": "An overdue loan gets its reminder",
+              "given": [
+                "BookLent"
+              ],
+              "when": "SendReminder",
+              "then": [
+                "ReminderSent"
+              ]
+            },
+            {
+              "name": "A loan gets only one reminder",
+              "given": [
+                "BookLent",
+                "ReminderSent"
+              ],
+              "when": "SendReminder",
+              "error": "already_reminded"
+            },
+            {
+              "name": "A loan returned before the reminder gets none",
+              "given": [
+                "BookLent",
+                "BookReturned"
+              ],
+              "when": "SendReminder",
+              "error": "loan_closed"
             }
           ]
         }

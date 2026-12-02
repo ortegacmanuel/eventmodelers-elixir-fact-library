@@ -1,9 +1,9 @@
 defmodule Library.Model do
   @moduledoc """
-  The event model, generated from the board by `mix datumo.gen.model`.
-  Don't edit it by hand: change the board or the slice's code and
-  regenerate. Checked when it compiles (`Datumo.Model`); `mix
-  datumo.validate` compares it with the board.
+  The event model: every slice, its parts and its scenarios. Written slice by
+  slice as the board's slices are built, and checked when it compiles
+  (`Datumo.Model`). `mix datumo.validate` compares it with the board,
+  translated by the build kit (`.build-kit/model.json`).
   """
   use Datumo.Model, name: "Lending library"
 
@@ -14,6 +14,7 @@ defmodule Library.Model do
       command Slices.AddBook.AddBook
       decider Slices.AddBook.Decider
       produces [Slices.AddBook.BookAdded]
+      scenarios Slices.AddBook.Scenarios
     end
 
     state_view "Catalogue" do
@@ -25,18 +26,22 @@ defmodule Library.Model do
         Slices.ReturnBook.BookReturned,
         Slices.CorrectBookTitle.BookTitleCorrected
       ]
+
+      scenarios Slices.Catalogue.Scenarios
     end
 
     state_change "Correct book title" do
       command Slices.CorrectBookTitle.CorrectBookTitle
       decider Slices.CorrectBookTitle.Decider
       produces [Slices.CorrectBookTitle.BookTitleCorrected]
+      scenarios Slices.CorrectBookTitle.Scenarios
     end
 
     state_change "Lend book" do
       command Slices.LendBook.LendBook
       decider Slices.LendBook.Decider
       produces [Slices.LendBook.BookLent]
+      scenarios Slices.LendBook.Scenarios
     end
 
     state_view "Member's loans" do
@@ -48,6 +53,8 @@ defmodule Library.Model do
         Slices.ReturnBook.BookReturned,
         Slices.CorrectBookTitle.BookTitleCorrected
       ]
+
+      scenarios Slices.MemberSLoans.Scenarios
     end
 
     state_view "Overdue loans to remind" do
@@ -58,12 +65,15 @@ defmodule Library.Model do
         Slices.ReturnBook.BookReturned,
         Slices.SendReminder.ReminderSent
       ]
+
+      scenarios Slices.OverdueLoansToRemind.Scenarios
     end
 
     state_change "Return book" do
       command Slices.ReturnBook.ReturnBook
       decider Slices.ReturnBook.Decider
       produces [Slices.ReturnBook.BookReturned]
+      scenarios Slices.ReturnBook.Scenarios
     end
 
     automation "Send reminder" do
@@ -72,6 +82,7 @@ defmodule Library.Model do
       command Slices.SendReminder.SendReminder
       decider Slices.SendReminder.Decider
       produces [Slices.SendReminder.ReminderSent]
+      scenarios Slices.SendReminder.Scenarios
     end
   end
 end
