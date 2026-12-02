@@ -4,6 +4,7 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
   alias Library.Slices.AddBook.BookAdded
   alias Library.Slices.CorrectBookTitle.BookTitleCorrected
   alias Library.Slices.LendBook.BookLent
+  alias Library.Slices.ReturnBook.BookReturned
 
   scenario "A member's open loans, with the book's current title" do
     given [
@@ -13,7 +14,7 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: "2026-11-17",
+        due_on: ~D[2026-11-17],
         lent_at: "2026-11-03T10:00:00Z"
       },
       %BookAdded{book_id: "b2", title: "Dune", author: "Frank Herbert"},
@@ -21,13 +22,13 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
         loan_id: "l2",
         book_id: "b2",
         member_id: "m2",
-        due_on: "2026-11-18",
+        due_on: ~D[2026-11-18],
         lent_at: "2026-11-04T10:00:00Z"
       }
     ]
 
     read "m1"
-    expect [%{loan_id: "l1", book_id: "b1", title: "The Hobbit", due_on: "2026-11-17"}]
+    expect [%{book_id: "b1", due_on: "2026-11-17", loan_id: "l1", title: "The Hobbit"}]
   end
 
   scenario "A returned book leaves the member's loans" do
@@ -37,18 +38,14 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: "2026-11-17",
+        due_on: ~D[2026-11-17],
         lent_at: "2026-11-03T10:00:00Z"
       },
-      %{
-        type: "BookReturned",
-        data: %{
-          loan_id: "l1",
-          book_id: "b1",
-          member_id: "m1",
-          returned_at: "2026-11-10T17:30:00Z"
-        },
-        tags: ["loan:l1", "book:b1", "member:m1"]
+      %BookReturned{
+        loan_id: "l1",
+        book_id: "b1",
+        member_id: "m1",
+        returned_at: "2026-11-10T17:30:00Z"
       }
     ]
 

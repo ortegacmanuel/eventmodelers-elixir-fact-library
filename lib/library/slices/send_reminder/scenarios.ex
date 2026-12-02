@@ -1,20 +1,19 @@
 defmodule Library.Slices.SendReminder.Scenarios do
   use Datumo.Model.Scenarios, slice: "Send reminder"
 
-  alias Library.Slices.SendReminder.{ReminderSent, SendReminder}
+  alias Library.Slices.LendBook.BookLent
+  alias Library.Slices.ReturnBook.BookReturned
+  alias Library.Slices.SendReminder.ReminderSent
+  alias Library.Slices.SendReminder.SendReminder
 
   scenario "An overdue loan gets its reminder" do
     given [
-      %{
-        type: "BookLent",
-        data: %{
-          loan_id: "l3",
-          book_id: "b3",
-          member_id: "m2",
-          due_on: "2026-11-18",
-          lent_at: "2026-11-04T09:15:00Z"
-        },
-        tags: ["loan:l3", "book:b3", "member:m2"]
+      %BookLent{
+        loan_id: "l3",
+        book_id: "b3",
+        member_id: "m2",
+        due_on: ~D[2026-11-18],
+        lent_at: "2026-11-04T09:15:00Z"
       }
     ]
 
@@ -22,7 +21,7 @@ defmodule Library.Slices.SendReminder.Scenarios do
       loan_id: "l3",
       book_id: "b3",
       member_id: "m2",
-      sent_at: ~U[2026-11-19 08:00:00Z]
+      sent_at: ~U[2026-11-19T08:00:00Z]
     }
 
     expect {:ok,
@@ -31,29 +30,25 @@ defmodule Library.Slices.SendReminder.Scenarios do
                 loan_id: "l3",
                 book_id: "b3",
                 member_id: "m2",
-                sent_at: ~U[2026-11-19 08:00:00Z]
+                sent_at: ~U[2026-11-19T08:00:00Z]
               }
             ]}
   end
 
   scenario "A loan gets only one reminder" do
     given [
-      %{
-        type: "BookLent",
-        data: %{
-          loan_id: "l3",
-          book_id: "b3",
-          member_id: "m2",
-          due_on: "2026-11-18",
-          lent_at: "2026-11-04T09:15:00Z"
-        },
-        tags: ["loan:l3", "book:b3", "member:m2"]
+      %BookLent{
+        loan_id: "l3",
+        book_id: "b3",
+        member_id: "m2",
+        due_on: ~D[2026-11-18],
+        lent_at: "2026-11-04T09:15:00Z"
       },
       %ReminderSent{
         loan_id: "l3",
         book_id: "b3",
         member_id: "m2",
-        sent_at: ~U[2026-11-19 08:00:00Z]
+        sent_at: "2026-11-19T08:00:00Z"
       }
     ]
 
@@ -61,7 +56,7 @@ defmodule Library.Slices.SendReminder.Scenarios do
       loan_id: "l3",
       book_id: "b3",
       member_id: "m2",
-      sent_at: ~U[2026-11-19 08:00:05Z]
+      sent_at: ~U[2026-11-19T08:00:05Z]
     }
 
     expect {:error, :already_reminded}
@@ -69,26 +64,18 @@ defmodule Library.Slices.SendReminder.Scenarios do
 
   scenario "A loan returned before the reminder gets none" do
     given [
-      %{
-        type: "BookLent",
-        data: %{
-          loan_id: "l3",
-          book_id: "b3",
-          member_id: "m2",
-          due_on: "2026-11-18",
-          lent_at: "2026-11-04T09:15:00Z"
-        },
-        tags: ["loan:l3", "book:b3", "member:m2"]
+      %BookLent{
+        loan_id: "l3",
+        book_id: "b3",
+        member_id: "m2",
+        due_on: ~D[2026-11-18],
+        lent_at: "2026-11-04T09:15:00Z"
       },
-      %{
-        type: "BookReturned",
-        data: %{
-          loan_id: "l3",
-          book_id: "b3",
-          member_id: "m2",
-          returned_at: "2026-11-19T07:55:00Z"
-        },
-        tags: ["loan:l3", "book:b3", "member:m2"]
+      %BookReturned{
+        loan_id: "l3",
+        book_id: "b3",
+        member_id: "m2",
+        returned_at: "2026-11-19T07:55:00Z"
       }
     ]
 
@@ -96,7 +83,7 @@ defmodule Library.Slices.SendReminder.Scenarios do
       loan_id: "l3",
       book_id: "b3",
       member_id: "m2",
-      sent_at: ~U[2026-11-19 08:00:00Z]
+      sent_at: ~U[2026-11-19T08:00:00Z]
     }
 
     expect {:error, :loan_closed}

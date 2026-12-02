@@ -2,7 +2,9 @@ defmodule Library.Slices.LendBook.Scenarios do
   use Datumo.Model.Scenarios, slice: "Lend book"
 
   alias Library.Slices.AddBook.BookAdded
-  alias Library.Slices.LendBook.{BookLent, LendBook}
+  alias Library.Slices.LendBook.BookLent
+  alias Library.Slices.LendBook.LendBook
+  alias Library.Slices.ReturnBook.BookReturned
 
   scenario "An added book is lent to a member" do
     given [%BookAdded{book_id: "b1", title: "The Hobbit", author: "J. R. R. Tolkien"}]
@@ -72,15 +74,11 @@ defmodule Library.Slices.LendBook.Scenarios do
         due_on: ~D[2026-11-17],
         lent_at: "2026-11-03T10:00:00Z"
       },
-      %{
-        type: "BookReturned",
-        data: %{
-          loan_id: "l1",
-          book_id: "b1",
-          member_id: "m1",
-          returned_at: "2026-11-10T17:30:00Z"
-        },
-        tags: ["loan:l1", "book:b1", "member:m1"]
+      %BookReturned{
+        loan_id: "l1",
+        book_id: "b1",
+        member_id: "m1",
+        returned_at: "2026-11-10T17:30:00Z"
       }
     ]
 
@@ -151,15 +149,11 @@ defmodule Library.Slices.LendBook.Scenarios do
         due_on: ~D[2026-11-18],
         lent_at: "2026-11-04T10:00:00Z"
       },
-      %{
-        type: "BookReturned",
-        data: %{
-          loan_id: "l1",
-          book_id: "b1",
-          member_id: "m1",
-          returned_at: "2026-11-05T09:00:00Z"
-        },
-        tags: ["loan:l1", "book:b1", "member:m1"]
+      %BookReturned{
+        loan_id: "l1",
+        book_id: "b1",
+        member_id: "m1",
+        returned_at: "2026-11-05T09:00:00Z"
       }
     ]
 

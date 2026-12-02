@@ -2,7 +2,8 @@ defmodule Library.Slices.CorrectBookTitle.Scenarios do
   use Datumo.Model.Scenarios, slice: "Correct book title"
 
   alias Library.Slices.AddBook.BookAdded
-  alias Library.Slices.CorrectBookTitle.{BookTitleCorrected, CorrectBookTitle}
+  alias Library.Slices.CorrectBookTitle.BookTitleCorrected
+  alias Library.Slices.CorrectBookTitle.CorrectBookTitle
 
   scenario "The title of an added book is corrected" do
     given [%BookAdded{book_id: "b1", title: "The Hobit", author: "J. R. R. Tolkien"}]

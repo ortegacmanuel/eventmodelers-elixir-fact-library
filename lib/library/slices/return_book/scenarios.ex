@@ -3,7 +3,8 @@ defmodule Library.Slices.ReturnBook.Scenarios do
 
   alias Library.Slices.AddBook.BookAdded
   alias Library.Slices.LendBook.BookLent
-  alias Library.Slices.ReturnBook.{BookReturned, ReturnBook}
+  alias Library.Slices.ReturnBook.BookReturned
+  alias Library.Slices.ReturnBook.ReturnBook
 
   scenario "A lent book is returned" do
     given [
