@@ -23,6 +23,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -37,6 +38,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -51,6 +53,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -105,6 +108,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -119,6 +123,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -133,6 +138,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -194,6 +200,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": [],
@@ -209,6 +216,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": [],
@@ -334,8 +342,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -348,8 +357,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -362,8 +372,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -376,8 +387,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Boolean",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             }
           ],
@@ -423,7 +435,7 @@
           "description": "",
           "context": "INTERNAL",
           "elementContext": "INTERNAL",
-          "listElement": false,
+          "listElement": true,
           "todoList": false,
           "createsAggregate": false,
           "elementCopy": false,
@@ -448,6 +460,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "List",
               "subfields": [],
@@ -463,6 +476,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -478,6 +492,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -493,6 +508,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Boolean",
               "cardinality": "List",
               "subfields": [],
@@ -869,6 +885,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -883,6 +900,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -937,6 +955,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -951,6 +970,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -1012,6 +1032,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": [],
@@ -1027,6 +1048,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -1042,6 +1064,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -1057,6 +1080,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": [],
@@ -1197,7 +1221,7 @@
           ],
           "then": [
             {
-              "id": "1cc51a6c-d7b5-444b-a6a2-6d4c27b04220",
+              "id": "b5756bbc-64a5-4f01-952f-6eaeb546ee98",
               "title": "A book that was never added can't be corrected",
               "description": "book_not_found",
               "type": "SPEC_ERROR",
@@ -1234,6 +1258,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1248,6 +1273,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1262,6 +1288,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -1276,6 +1303,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "DateTime",
               "cardinality": "Single",
               "subfields": []
@@ -1330,6 +1358,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1344,6 +1373,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1358,6 +1388,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -1372,6 +1403,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "DateTime",
               "cardinality": "Single",
               "subfields": []
@@ -1646,7 +1678,7 @@
           ],
           "then": [
             {
-              "id": "7e6c4b28-ee45-4539-88eb-1d20582396b5",
+              "id": "25935288-5bcb-432a-a51c-bd05f2101364",
               "title": "A loan gets only one reminder",
               "description": "already_reminded",
               "type": "SPEC_ERROR",
@@ -1750,7 +1782,7 @@
           ],
           "then": [
             {
-              "id": "85de415b-be18-4a3a-aa49-09f49ba1da93",
+              "id": "c4aa45c3-f8d3-43a5-a44d-fef524136ba1",
               "title": "A loan returned before the reminder gets none",
               "description": "loan_closed",
               "type": "SPEC_ERROR",
@@ -1787,6 +1819,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1801,6 +1834,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1815,6 +1849,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -1829,6 +1864,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
               "cardinality": "Single",
               "subfields": []
@@ -1843,6 +1879,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "DateTime",
               "cardinality": "Single",
               "subfields": []
@@ -1897,6 +1934,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1911,6 +1949,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -1925,6 +1964,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -1939,6 +1979,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
               "cardinality": "Single",
               "subfields": []
@@ -1953,6 +1994,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "DateTime",
               "cardinality": "Single",
               "subfields": []
@@ -2020,6 +2062,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": [],
@@ -2035,6 +2078,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -2050,6 +2094,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -2065,6 +2110,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Boolean",
               "cardinality": "List",
               "subfields": [],
@@ -2080,6 +2126,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": [],
@@ -2095,6 +2142,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
               "cardinality": "Single",
               "subfields": [],
@@ -2271,7 +2319,7 @@
           ],
           "then": [
             {
-              "id": "a81c07bf-aa7d-4ac0-acec-a8b15c8b8806",
+              "id": "9ac0cc6a-91fa-425f-b347-4f216b015ce3",
               "title": "A book that was never added can't be lent",
               "description": "book_not_found",
               "type": "SPEC_ERROR",
@@ -2375,7 +2423,7 @@
           ],
           "then": [
             {
-              "id": "6a9ab93a-7f3a-449b-892c-7abcaa8f70f7",
+              "id": "199dc0bd-04a0-42a8-a0a9-c12430a926dd",
               "title": "A book already lent can't be lent again",
               "description": "book_already_lent",
               "type": "SPEC_ERROR",
@@ -2662,7 +2710,7 @@
           ],
           "then": [
             {
-              "id": "7b007cb0-be0d-450f-b839-87d199722f88",
+              "id": "6d19097c-a622-4385-a017-98a42351ad33",
               "title": "A member holding 2 books can't borrow a third",
               "description": "member_holds_two_books",
               "type": "SPEC_ERROR",
@@ -2884,6 +2932,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -2898,8 +2947,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -2912,8 +2962,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -2926,8 +2977,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -2940,8 +2992,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             }
           ],
@@ -2987,7 +3040,7 @@
           "description": "",
           "context": "INTERNAL",
           "elementContext": "INTERNAL",
-          "listElement": false,
+          "listElement": true,
           "todoList": false,
           "createsAggregate": false,
           "elementCopy": false,
@@ -3012,6 +3065,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": [],
@@ -3027,6 +3081,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -3042,6 +3097,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
               "cardinality": "List",
               "subfields": [],
@@ -3397,6 +3453,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
               "cardinality": "Single",
               "subfields": []
@@ -3411,8 +3468,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -3425,8 +3483,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -3439,8 +3498,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             },
             {
@@ -3453,8 +3513,9 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Date",
-              "cardinality": "List",
+              "cardinality": "Single",
               "subfields": []
             }
           ],
@@ -3494,7 +3555,7 @@
           "description": "",
           "context": "INTERNAL",
           "elementContext": "INTERNAL",
-          "listElement": false,
+          "listElement": true,
           "todoList": false,
           "createsAggregate": false,
           "elementCopy": false,
@@ -3837,6 +3898,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -3851,6 +3913,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "DateTime",
               "cardinality": "Single",
               "subfields": []
@@ -3905,6 +3968,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -3919,6 +3983,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": []
@@ -3933,6 +3998,7 @@
               "edited": false,
               "idAttribute": true,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "Single",
               "subfields": []
@@ -3947,6 +4013,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "DateTime",
               "cardinality": "Single",
               "subfields": []
@@ -4014,6 +4081,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "UUID",
               "cardinality": "Single",
               "subfields": [],
@@ -4029,6 +4097,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -4044,6 +4113,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "String",
               "cardinality": "List",
               "subfields": [],
@@ -4059,6 +4129,7 @@
               "edited": false,
               "idAttribute": false,
               "tag": false,
+              "pii": false,
               "type": "Boolean",
               "cardinality": "List",
               "subfields": [],
@@ -4238,7 +4309,7 @@
           ],
           "then": [
             {
-              "id": "95605ee2-e00e-4c21-b315-3994ad108e8e",
+              "id": "6253ed1b-373a-42f0-a8ec-0ce744aeeb36",
               "title": "A book that isn't lent can't be returned",
               "description": "book_not_lent",
               "type": "SPEC_ERROR",
@@ -4334,7 +4405,7 @@
           ],
           "then": [
             {
-              "id": "2de4d861-6ee8-4e86-98fe-7e161cbe3bf9",
+              "id": "3aa41c7f-25c2-42c6-84f3-87cd1b775890",
               "title": "A book already returned can't be returned twice",
               "description": "book_not_lent",
               "type": "SPEC_ERROR",
@@ -4346,7 +4417,10 @@
       "actors": [],
       "aggregates": [],
       "screenImages": [],
-      "comments": []
+      "comments": [
+        "[decision] Return book screen: on success it goes back to the catalogue (/) with the flash 'Returned .' The board names no destination, so this follows the sibling screens.",
+        "[decision] Added a catch-all to LibraryWeb.DomainErrors, as build-screen requires: an unknown error atom shows 'Nothing was saved: something went wrong. Try again.'"
+      ]
     }
   ]
 }

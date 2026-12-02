@@ -21,6 +21,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -35,6 +36,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -49,6 +51,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -63,6 +66,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "DateTime",
           "cardinality": "Single",
           "subfields": []
@@ -117,6 +121,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -131,6 +136,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -145,6 +151,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -159,6 +166,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "DateTime",
           "cardinality": "Single",
           "subfields": []
@@ -433,7 +441,7 @@
       ],
       "then": [
         {
-          "id": "7e6c4b28-ee45-4539-88eb-1d20582396b5",
+          "id": "25935288-5bcb-432a-a51c-bd05f2101364",
           "title": "A loan gets only one reminder",
           "description": "already_reminded",
           "type": "SPEC_ERROR",
@@ -537,7 +545,7 @@
       ],
       "then": [
         {
-          "id": "85de415b-be18-4a3a-aa49-09f49ba1da93",
+          "id": "c4aa45c3-f8d3-43a5-a44d-fef524136ba1",
           "title": "A loan returned before the reminder gets none",
           "description": "loan_closed",
           "type": "SPEC_ERROR",

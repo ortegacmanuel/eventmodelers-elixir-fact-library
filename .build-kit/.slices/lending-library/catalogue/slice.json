@@ -23,8 +23,9 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
-          "cardinality": "List",
+          "cardinality": "Single",
           "subfields": []
         },
         {
@@ -37,8 +38,9 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
-          "cardinality": "List",
+          "cardinality": "Single",
           "subfields": []
         },
         {
@@ -51,8 +53,9 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
-          "cardinality": "List",
+          "cardinality": "Single",
           "subfields": []
         },
         {
@@ -65,8 +68,9 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Boolean",
-          "cardinality": "List",
+          "cardinality": "Single",
           "subfields": []
         }
       ],
@@ -112,7 +116,7 @@
       "description": "",
       "context": "INTERNAL",
       "elementContext": "INTERNAL",
-      "listElement": false,
+      "listElement": true,
       "todoList": false,
       "createsAggregate": false,
       "elementCopy": false,
@@ -137,6 +141,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "List",
           "subfields": [],
@@ -152,6 +157,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -167,6 +173,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -182,6 +189,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Boolean",
           "cardinality": "List",
           "subfields": [],

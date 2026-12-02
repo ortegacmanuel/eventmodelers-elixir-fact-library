@@ -21,6 +21,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -35,6 +36,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -89,6 +91,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -103,6 +106,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -164,6 +168,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": [],
@@ -179,6 +184,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -194,6 +200,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -209,6 +216,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": [],
@@ -349,7 +357,7 @@
       ],
       "then": [
         {
-          "id": "1cc51a6c-d7b5-444b-a6a2-6d4c27b04220",
+          "id": "b5756bbc-64a5-4f01-952f-6eaeb546ee98",
           "title": "A book that was never added can't be corrected",
           "description": "book_not_found",
           "type": "SPEC_ERROR",

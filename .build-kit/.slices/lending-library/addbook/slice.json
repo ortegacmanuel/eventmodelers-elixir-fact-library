@@ -21,6 +21,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -35,6 +36,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -49,6 +51,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -103,6 +106,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -117,6 +121,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -131,6 +136,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -192,6 +198,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": [],
@@ -207,6 +214,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": [],

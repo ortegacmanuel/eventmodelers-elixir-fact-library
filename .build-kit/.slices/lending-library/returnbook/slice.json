@@ -21,6 +21,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -35,6 +36,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "DateTime",
           "cardinality": "Single",
           "subfields": []
@@ -89,6 +91,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -103,6 +106,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -117,6 +121,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -131,6 +136,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "DateTime",
           "cardinality": "Single",
           "subfields": []
@@ -198,6 +204,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": [],
@@ -213,6 +220,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -228,6 +236,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -243,6 +252,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Boolean",
           "cardinality": "List",
           "subfields": [],
@@ -422,7 +432,7 @@
       ],
       "then": [
         {
-          "id": "95605ee2-e00e-4c21-b315-3994ad108e8e",
+          "id": "6253ed1b-373a-42f0-a8ec-0ce744aeeb36",
           "title": "A book that isn't lent can't be returned",
           "description": "book_not_lent",
           "type": "SPEC_ERROR",
@@ -518,7 +528,7 @@
       ],
       "then": [
         {
-          "id": "2de4d861-6ee8-4e86-98fe-7e161cbe3bf9",
+          "id": "3aa41c7f-25c2-42c6-84f3-87cd1b775890",
           "title": "A book already returned can't be returned twice",
           "description": "book_not_lent",
           "type": "SPEC_ERROR",
@@ -530,5 +540,8 @@
   "actors": [],
   "aggregates": [],
   "screenImages": [],
-  "comments": []
+  "comments": [
+    "[decision] Return book screen: on success it goes back to the catalogue (/) with the flash 'Returned .' The board names no destination, so this follows the sibling screens.",
+    "[decision] Added a catch-all to LibraryWeb.DomainErrors, as build-screen requires: an unknown error atom shows 'Nothing was saved: something went wrong. Try again.'"
+  ]
 }

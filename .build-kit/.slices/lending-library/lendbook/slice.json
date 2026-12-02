@@ -21,6 +21,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -35,6 +36,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -49,6 +51,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -63,6 +66,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Date",
           "cardinality": "Single",
           "subfields": []
@@ -77,6 +81,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "DateTime",
           "cardinality": "Single",
           "subfields": []
@@ -131,6 +136,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -145,6 +151,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": []
@@ -159,6 +166,7 @@
           "edited": false,
           "idAttribute": true,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": []
@@ -173,6 +181,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Date",
           "cardinality": "Single",
           "subfields": []
@@ -187,6 +196,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "DateTime",
           "cardinality": "Single",
           "subfields": []
@@ -254,6 +264,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "UUID",
           "cardinality": "Single",
           "subfields": [],
@@ -269,6 +280,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -284,6 +296,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "List",
           "subfields": [],
@@ -299,6 +312,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Boolean",
           "cardinality": "List",
           "subfields": [],
@@ -314,6 +328,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "String",
           "cardinality": "Single",
           "subfields": [],
@@ -329,6 +344,7 @@
           "edited": false,
           "idAttribute": false,
           "tag": false,
+          "pii": false,
           "type": "Date",
           "cardinality": "Single",
           "subfields": [],
@@ -505,7 +521,7 @@
       ],
       "then": [
         {
-          "id": "a81c07bf-aa7d-4ac0-acec-a8b15c8b8806",
+          "id": "9ac0cc6a-91fa-425f-b347-4f216b015ce3",
           "title": "A book that was never added can't be lent",
           "description": "book_not_found",
           "type": "SPEC_ERROR",
@@ -609,7 +625,7 @@
       ],
       "then": [
         {
-          "id": "6a9ab93a-7f3a-449b-892c-7abcaa8f70f7",
+          "id": "199dc0bd-04a0-42a8-a0a9-c12430a926dd",
           "title": "A book already lent can't be lent again",
           "description": "book_already_lent",
           "type": "SPEC_ERROR",
@@ -896,7 +912,7 @@
       ],
       "then": [
         {
-          "id": "7b007cb0-be0d-450f-b839-87d199722f88",
+          "id": "6d19097c-a622-4385-a017-98a42351ad33",
           "title": "A member holding 2 books can't borrow a third",
           "description": "member_holds_two_books",
           "type": "SPEC_ERROR",
