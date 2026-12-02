@@ -11,14 +11,14 @@ defmodule Library.Slices.OverdueLoansToRemind.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: ~D[2026-11-19],
+        due_on: "2026-11-19",
         lent_at: "2026-11-03T10:00:00Z"
       },
       %BookLent{
         loan_id: "l3",
         book_id: "b3",
         member_id: "m2",
-        due_on: ~D[2026-11-18],
+        due_on: "2026-11-18",
         lent_at: "2026-11-04T09:15:00Z"
       }
     ]
@@ -33,7 +33,7 @@ defmodule Library.Slices.OverdueLoansToRemind.Scenarios do
         loan_id: "l3",
         book_id: "b3",
         member_id: "m2",
-        due_on: ~D[2026-11-18],
+        due_on: "2026-11-18",
         lent_at: "2026-11-04T09:15:00Z"
       },
       %ReminderSent{
@@ -54,7 +54,7 @@ defmodule Library.Slices.OverdueLoansToRemind.Scenarios do
         loan_id: "l3",
         book_id: "b3",
         member_id: "m2",
-        due_on: ~D[2026-11-18],
+        due_on: "2026-11-18",
         lent_at: "2026-11-04T09:15:00Z"
       },
       %BookReturned{

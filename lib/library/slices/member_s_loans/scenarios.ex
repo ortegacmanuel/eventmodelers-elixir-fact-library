@@ -14,7 +14,7 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: ~D[2026-11-17],
+        due_on: "2026-11-17",
         lent_at: "2026-11-03T10:00:00Z"
       },
       %BookAdded{book_id: "b2", title: "Dune", author: "Frank Herbert"},
@@ -22,7 +22,7 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
         loan_id: "l2",
         book_id: "b2",
         member_id: "m2",
-        due_on: ~D[2026-11-18],
+        due_on: "2026-11-18",
         lent_at: "2026-11-04T10:00:00Z"
       }
     ]
@@ -38,7 +38,7 @@ defmodule Library.Slices.MemberSLoans.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: ~D[2026-11-17],
+        due_on: "2026-11-17",
         lent_at: "2026-11-03T10:00:00Z"
       },
       %BookReturned{

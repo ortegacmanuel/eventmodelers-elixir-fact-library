@@ -11,9 +11,10 @@
 #
 # The board's example values are strings. Each is cast to its type: a command
 # field (and an event field the command carries) by the command's Ecto schema,
-# anything else by the board's field type. A view's rows keep dates as the
-# board writes them, strings: what a read model returns isn't typed anywhere,
-# so a scenario that fails on a date's type is fixed by hand.
+# anything else by the board's field type. A date only the board types (an
+# event's own, a view's row) stays the string the board writes: the store keeps
+# an event's dates as strings, and what a read model returns isn't typed
+# anywhere. A scenario that fails on a date's type is fixed by hand.
 #
 # Without `--write` it prints the file. Anything it can't place (a field the
 # struct doesn't have, an event no slice produces) is said on stderr.
@@ -64,13 +65,13 @@ defmodule ScenariosFromBoard do
     {scenarios, ctx} = Enum.map_reduce(board["specifications"] || [], ctx, &scenario/2)
     if scenarios == [], do: throw({:skip, "no scenarios on the board"})
 
-    module = Module.concat(scenarios_namespace(slice), Scenarios)
+    {module, file} = target(slice, base.slices)
     source = render(module, title, scenarios, ctx.aliases)
 
     ctx.warnings |> Enum.reverse() |> Enum.uniq() |> Enum.each(&IO.puts(:stderr, "warning: #{title}: " <> &1))
 
     if base.write? do
-      path = "lib/#{base.app}/slices/#{folder(slice)}/scenarios.ex"
+      path = "lib/#{base.app}/slices/#{folder(slice)}/#{file}"
       File.write!(path, source)
       IO.puts("#{path}: #{length(scenarios)} scenario(s)")
     else
@@ -90,7 +91,48 @@ defmodule ScenariosFromBoard do
   ## The board
 
   defp slice_jsons do
-    Path.wildcard("#{@slices_dir}/**/slice.json") |> Enum.map(&(&1 |> File.read!() |> Jason.decode!()))
+    jsons = Path.wildcard("#{@slices_dir}/**/slice.json") |> Enum.map(&(&1 |> File.read!() |> Jason.decode!()))
+    names = element_names(jsons)
+    Enum.map(jsons, &named_specs(&1, names))
+  end
+
+  @element_types %{"commands" => "COMMAND", "events" => "EVENT", "readmodels" => "READMODEL"}
+
+  # A scenario's element can come with its id but no title or type: the
+  # element it names, by id, gives them.
+  # A copy names its original too (`linkedId`): a scenario may name either.
+  defp element_names(jsons) do
+    for json <- jsons,
+        {key, type} <- @element_types,
+        element <- json[key] || [],
+        (element["title"] || "") != "",
+        id <- Enum.reject([element["id"], element["linkedId"]], &is_nil/1),
+        into: %{},
+        do: {id, {element["title"], type}}
+  end
+
+  defp named_specs(json, names) do
+    specs =
+      for spec <- json["specifications"] || [] do
+        Enum.reduce(~w(given when then), spec, fn key, spec ->
+          Map.update(spec, key, [], fn elements -> Enum.map(elements || [], &named(&1, names)) end)
+        end)
+      end
+
+    Map.put(json, "specifications", specs)
+  end
+
+  defp named(%{"title" => title} = element, _names) when title not in [nil, ""], do: element
+
+  defp named(element, names) do
+    case names[element["id"]] do
+      {title, type} ->
+        element
+        |> Map.put("title", title)
+        |> Map.put("type", if(element["type"] in [nil, ""], do: type, else: element["type"]))
+
+      nil -> element
+    end
   end
 
   # Every element's field definitions, by element id and by title. A copy
@@ -183,6 +225,25 @@ defmodule ScenariosFromBoard do
           else: {[], warn(ctx, "#{inspect(command)} has no field #{key}")}
       end)
 
+    # A generated field (an id, a timestamp) travels on the command, but the
+    # board writes its example only on the event `then` produces: take it
+    # from there.
+    given_keys = Enum.map(present(when_element), &key(&1["name"]))
+
+    generated =
+      for element <- spec["then"] || [],
+          element["type"] == "EVENT",
+          f <- present(element),
+          k = key(f["name"]),
+          k in known and k not in given_keys,
+          uniq: true,
+          do: {k, f}
+
+    pairs =
+      pairs ++
+        for {k, f} <- Enum.uniq_by(generated, &elem(&1, 0)),
+            do: "#{k}: #{value(f["example"], nil, ecto_type(command, k), :input)}"
+
     {name, ctx} = alias_of(command, ctx)
     decide = "%#{name}{#{Enum.join(pairs, ", ")}}"
 
@@ -194,7 +255,11 @@ defmodule ScenariosFromBoard do
             |> Kernel.||([])
             |> Enum.filter(&(&1["type"] == "EVENT"))
             |> Enum.map_reduce(ctx, fn element, ctx ->
-              case ctx.events[element["title"]] do
+              # The slice's own event first: two slices may write events of
+              # the same name, each its own module.
+              own = Enum.find_value(ctx.slice.produces, &(&1.name == element["title"] && &1.module))
+
+              case own || ctx.events[element["title"]] do
                 nil -> {"_", warn(ctx, "#{element["title"]}: no slice of the model produces it")}
                 module -> event_struct(module, element, command, ctx)
               end
@@ -203,11 +268,13 @@ defmodule ScenariosFromBoard do
           {"{:ok, [#{Enum.join(events, ", ")}]}", ctx}
 
         error ->
-          reason = String.trim(error["description"] || "")
+          # `book_not_found`, or `book_not_found: why` / `— why`: the atom first.
+          description = String.trim(error["description"] || "")
 
-          if reason =~ ~r/^[a-z_][a-z0-9_]*[?!]?$/,
-            do: {"{:error, :#{reason}}", ctx},
-            else: {"{:error, _}", warn(ctx, "#{spec["title"]}: the SPEC_ERROR's description isn't an atom: #{inspect(reason)}")}
+          case Regex.run(~r/^([\p{Ll}_][\p{Ll}0-9_]*[?!]?)(?=$|\s*[:—–-])/u, description) do
+            [_, reason] -> {"{:error, :#{reason}}", ctx}
+            nil -> {"{:error, _}", warn(ctx, "#{spec["title"]}: the SPEC_ERROR's description doesn't start with an atom: #{inspect(description)}")}
+          end
       end
 
     {"decide #{decide}\nexpect #{expect}", ctx}
@@ -219,7 +286,7 @@ defmodule ScenariosFromBoard do
 
     args =
       case present(query) do
-        [] -> "nil"
+        [] -> inferred_args(ctx.slice.read_model.module, spec, ctx)
         [f] -> value(f["example"], query_defs[f["name"]], nil, :input)
         fs -> "%{" <> Enum.map_join(fs, ", ", &"#{key(&1["name"])}: #{value(&1["example"], query_defs[&1["name"]], nil, :input)}") <> "}"
       end
@@ -245,14 +312,67 @@ defmodule ScenariosFromBoard do
     expect =
       cond do
         spec["expectEmptyList"] -> "[]"
+        list? and rows == [] -> ":no_rows_on_the_board"
         list? -> "[#{Enum.join(rows, ", ")}]"
         rows != [] -> hd(rows)
         single -> single
         true -> "_"
       end
 
-    ctx = if expect == "_", do: warn(ctx, "#{spec["title"]}: the board has no rows to expect"), else: ctx
+    ctx =
+      if expect in ["_", ":no_rows_on_the_board"],
+        do: warn(ctx, "#{spec["title"]}: the board has no rows to expect"),
+        else: ctx
     {"read #{args}\nexpect #{expect}", ctx}
+  end
+
+  # The board draws no QUERY: the args are what the read model's `query/1`
+  # names (`parcela_id`, `{lote_id, _hoy}`), each taken from the first field
+  # of that name in the scenario's `given` events; `nil` for an ignored one
+  # (`_sin_clave`) or one no event carries.
+  defp inferred_args(read_model, spec, ctx) do
+    examples =
+      for element <- spec["given"] || [],
+          f <- present(element),
+          reduce: %{},
+          do: (acc -> Map.put_new(acc, key(f["name"]), {f, defs(ctx, element)[f["name"]]}))
+
+    arg = fn
+      {name, _, ctx_} when is_atom(name) and is_atom(ctx_) ->
+        case {Atom.to_string(name), examples[Atom.to_string(name)]} do
+          {"_" <> _, _} -> "nil"
+          {_, nil} -> "nil"
+          {_, {f, def}} -> value(f["example"], def, nil, :input)
+        end
+
+      _other ->
+        "nil"
+    end
+
+    case query_args(read_model) do
+      {:{}, _, parts} -> "{" <> Enum.map_join(parts, ", ", arg) <> "}"
+      {a, b} -> "{#{arg.(a)}, #{arg.(b)}}"
+      {:%{}, _, pairs} -> "%{" <> Enum.map_join(pairs, ", ", fn {k, v} -> "#{k}: #{arg.(v)}" end) <> "}"
+      nil -> "nil"
+      single -> arg.(single)
+    end
+  end
+
+  # The first `query/1` clause's argument, from the read model's source.
+  defp query_args(read_model) do
+    with source when is_list(source) <- read_model.module_info(:compile)[:source],
+         {:ok, ast} <- source |> List.to_string() |> File.read!() |> Code.string_to_quoted() do
+      {_, found} =
+        Macro.prewalk(ast, nil, fn
+          {:def, _, [{:query, _, [arg]} | _]} = node, nil -> {node, arg}
+          {:def, _, [{:when, _, [{:query, _, [arg]} | _]} | _]} = node, nil -> {node, arg}
+          node, acc -> {node, acc}
+        end)
+
+      found
+    else
+      _ -> nil
+    end
   end
 
   # Fields with an example; a field left blank isn't pinned down.
@@ -268,18 +388,24 @@ defmodule ScenariosFromBoard do
   # `use`: :input (a command or read args), :pattern (an event in `given` or
   # `expect`), :data (a FACT map's data), :row (a view's row).
   # A view row's example is JSON already: a number or a boolean stays one.
-  defp value(example, _def, _ecto, :row) when is_number(example) or is_boolean(example),
-    do: inspect(example)
+  defp value(example, _def, _ecto, :row) when is_float(example) and example == 0, do: "+0.0"
+
+  defp value(example, _def, _ecto, :row) when not is_binary(example),
+    do: inspect(example, limit: :infinity, printable_limit: :infinity)
 
   defp value(example, def, ecto, :row), do: do_value(to_string(example), def && Map.put(def, "cardinality", "Single"), ecto, :row)
   defp value(example, def, ecto, use), do: do_value(to_string(example), def, ecto, use)
 
   defp do_value(example, def, ecto, use) do
 
+    # A date only the board types stays a string in an event (the store keeps
+    # it so) and in a view's row.
+    as_string? = use == :row or (use == :pattern and ecto == nil)
+
     case ecto || board_type(def) do
-      :date -> if use == :row, do: inspect(example), else: sigil("D", example, &Date.from_iso8601/1)
-      t when t in [:utc_datetime, :utc_datetime_usec] -> sigil("U", example, &DateTime.from_iso8601/1)
-      t when t in [:naive_datetime, :naive_datetime_usec] -> sigil("N", example, &NaiveDateTime.from_iso8601/1)
+      :date -> if as_string?, do: inspect(example), else: sigil("D", example, &Date.from_iso8601/1)
+      t when t in [:utc_datetime, :utc_datetime_usec] -> if as_string?, do: inspect(example), else: sigil("U", example, &DateTime.from_iso8601/1)
+      t when t in [:naive_datetime, :naive_datetime_usec] -> if as_string?, do: inspect(example), else: sigil("N", example, &NaiveDateTime.from_iso8601/1)
       :integer -> number(example, &Integer.parse/1)
       :float -> number(example, &Float.parse/1)
       :boolean -> if example in ~w(true false), do: example, else: inspect(example)
@@ -313,6 +439,7 @@ defmodule ScenariosFromBoard do
 
   defp number(example, parse) do
     case parse.(example) do
+      {n, ""} when n == 0 and is_float(n) -> "+0.0"
       {n, ""} -> inspect(n)
       _ -> inspect(example)
     end
@@ -326,19 +453,54 @@ defmodule ScenariosFromBoard do
   end
 
   # `bookId` → :book_id, as the code names it.
-  defp key(name), do: name |> Macro.underscore() |> String.replace(~r/[^a-z0-9_]/, "_")
+  defp key(name) do
+    name
+    |> String.normalize(:nfd)
+    |> String.replace(~r/\p{Mn}/u, "")
+    |> Macro.underscore()
+    |> String.replace(~r/[^a-z0-9_]/, "_")
+  end
 
   # `bookId` → "book", as Datumo.Event names a tag.
   defp tag_name(name), do: name |> key() |> String.replace_suffix("_id", "")
 
   ## The file
 
-  defp alias_of(module, ctx), do: {module |> Module.split() |> List.last(), %{ctx | aliases: MapSet.put(ctx.aliases, module)}}
+  # A placeholder, resolved when the file is rendered: the last segment, or the
+  # whole name when two modules share it.
+  defp alias_of(module, ctx), do: {"@@#{inspect(module)}@@", %{ctx | aliases: MapSet.put(ctx.aliases, module)}}
 
   defp warn(ctx, message), do: %{ctx | warnings: [message | ctx.warnings]}
 
   defp folder(slice) do
     (slice.decider || slice.read_model.module) |> Module.split() |> Enum.at(-2) |> Macro.underscore()
+  end
+
+  # Its folder's `Scenarios`, unless another slice of the model lives in the
+  # same folder (one read model on two screens): the folder's own slice (its
+  # title is the folder's name, or else the first) keeps `scenarios.ex`, the
+  # others get `<their title>_scenarios.ex`.
+  defp target(slice, slices) do
+    sharing = Enum.filter(slices, &((&1.decider || &1.read_model) && folder(&1) == folder(slice)))
+    owner = Enum.find(sharing, &(title_folder(&1.name) == folder(slice))) || hd(sharing)
+    namespace = scenarios_namespace(slice)
+
+    if owner.name == slice.name do
+      {Module.concat(namespace, Scenarios), "scenarios.ex"}
+    else
+      own = title_folder(slice.name)
+      {Module.concat(namespace, Macro.camelize(own) <> "Scenarios"), own <> "_scenarios.ex"}
+    end
+  end
+
+  # "Lend a book" → lend_a_book, accents dropped: the blueprint's folder name.
+  defp title_folder(title) do
+    title
+    |> String.normalize(:nfd)
+    |> String.replace(~r/\p{Mn}/u, "")
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9]+/, "_")
+    |> String.trim("_")
   end
 
   defp scenarios_namespace(slice) do
@@ -347,16 +509,21 @@ defmodule ScenariosFromBoard do
 
   defp render(module, title, scenarios, aliases) do
     by_last = Enum.group_by(aliases, &(&1 |> Module.split() |> List.last()))
+    clashing = for {_, ms} <- by_last, length(ms) > 1, m <- ms, into: MapSet.new(), do: m
+    short = MapSet.difference(aliases, clashing)
 
-    if dup = Enum.find(by_last, fn {_, ms} -> length(ms) > 1 end),
-      do: throw({:skip, "two modules named #{elem(dup, 0)}: #{inspect(elem(dup, 1))}; write this slice's scenarios by hand"})
-
-    alias_lines = aliases |> Enum.sort() |> Enum.map_join("\n", &"alias #{inspect(&1)}")
+    alias_lines = short |> Enum.sort() |> Enum.map_join("\n", &"alias #{inspect(&1)}")
 
     body =
       Enum.map_join(scenarios, "\n\n", fn s ->
         given = if s.given == [], do: "", else: "given [#{Enum.join(s.given, ", ")}]\n"
         "scenario #{inspect(s.name)} do\n#{given}#{s.body}\nend"
+      end)
+
+    body =
+      Regex.replace(~r/@@([\w.]+)@@/, body, fn _, name ->
+        m = Module.concat([name])
+        if MapSet.member?(short, m), do: m |> Module.split() |> List.last(), else: name
       end)
 
     """
@@ -368,6 +535,8 @@ defmodule ScenariosFromBoard do
     #{body}
     end
     """
+    # OTP 27 matches 0.0 only as +0.0, and says so on every pattern.
+    |> String.replace(~r/(?<![\w.+\-])0\.0(?![\d])/, "+0.0")
     |> Code.format_string!(locals_without_parens: Datumo.Model.locals_without_parens())
     |> IO.iodata_to_binary()
     |> Kernel.<>("\n")

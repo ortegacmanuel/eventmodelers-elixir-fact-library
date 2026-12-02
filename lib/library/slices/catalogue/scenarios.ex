@@ -14,7 +14,7 @@ defmodule Library.Slices.Catalogue.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: ~D[2026-11-17],
+        due_on: "2026-11-17",
         lent_at: "2026-11-03T10:00:00Z"
       }
     ]
@@ -34,7 +34,7 @@ defmodule Library.Slices.Catalogue.Scenarios do
         loan_id: "l1",
         book_id: "b1",
         member_id: "m1",
-        due_on: ~D[2026-11-17],
+        due_on: "2026-11-17",
         lent_at: "2026-11-03T10:00:00Z"
       },
       %BookReturned{
