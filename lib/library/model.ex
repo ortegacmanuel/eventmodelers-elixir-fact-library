@@ -1,80 +1,77 @@
 defmodule Library.Model do
   @moduledoc """
-  The lending library's event model: the board's slices, declared in code and
-  checked when this module compiles (`Datumo.Model`). `mix datumo.validate`
-  compares it with the board in `.build-kit/.slices`.
+  The event model, generated from the board by `mix datumo.gen.model`.
+  Don't edit it by hand: change the board or the slice's code and
+  regenerate. Checked when it compiles (`Datumo.Model`); `mix
+  datumo.validate` compares it with the board.
   """
   use Datumo.Model, name: "Lending library"
 
-  alias Library.Slices.{
-    AddBook,
-    Catalogue,
-    CorrectBookTitle,
-    LendBook,
-    MemberSLoans,
-    OverdueLoansToRemind,
-    ReturnBook,
-    SendReminder
-  }
+  alias Library.Slices
 
   chapter "Lending library" do
     state_change "Add book" do
-      command AddBook.AddBook
-      decider AddBook.Decider
-      produces AddBook.BookAdded
-    end
-
-    state_change "Correct book title" do
-      command CorrectBookTitle.CorrectBookTitle
-      decider CorrectBookTitle.Decider
-      produces CorrectBookTitle.BookTitleCorrected
+      command Slices.AddBook.AddBook
+      decider Slices.AddBook.Decider
+      produces [Slices.AddBook.BookAdded]
     end
 
     state_view "Catalogue" do
-      read_model Catalogue.ReadModel
+      read_model Slices.Catalogue.ReadModel
 
       reads [
-        AddBook.BookAdded,
-        CorrectBookTitle.BookTitleCorrected,
-        LendBook.BookLent,
-        ReturnBook.BookReturned
+        Slices.AddBook.BookAdded,
+        Slices.LendBook.BookLent,
+        Slices.ReturnBook.BookReturned,
+        Slices.CorrectBookTitle.BookTitleCorrected
       ]
     end
 
-    state_change "Lend book" do
-      command LendBook.LendBook
-      decider LendBook.Decider
-      produces LendBook.BookLent
+    state_change "Correct book title" do
+      command Slices.CorrectBookTitle.CorrectBookTitle
+      decider Slices.CorrectBookTitle.Decider
+      produces [Slices.CorrectBookTitle.BookTitleCorrected]
     end
 
-    state_change "Return book" do
-      command ReturnBook.ReturnBook
-      decider ReturnBook.Decider
-      produces ReturnBook.BookReturned
+    state_change "Lend book" do
+      command Slices.LendBook.LendBook
+      decider Slices.LendBook.Decider
+      produces [Slices.LendBook.BookLent]
     end
 
     state_view "Member's loans" do
-      read_model MemberSLoans.ReadModel
+      read_model Slices.MemberSLoans.ReadModel
 
       reads [
-        AddBook.BookAdded,
-        CorrectBookTitle.BookTitleCorrected,
-        LendBook.BookLent,
-        ReturnBook.BookReturned
+        Slices.AddBook.BookAdded,
+        Slices.LendBook.BookLent,
+        Slices.ReturnBook.BookReturned,
+        Slices.CorrectBookTitle.BookTitleCorrected
       ]
     end
 
     state_view "Overdue loans to remind" do
-      read_model OverdueLoansToRemind.ReadModel
-      reads [LendBook.BookLent, ReturnBook.BookReturned, SendReminder.ReminderSent]
+      read_model Slices.OverdueLoansToRemind.ReadModel
+
+      reads [
+        Slices.LendBook.BookLent,
+        Slices.ReturnBook.BookReturned,
+        Slices.SendReminder.ReminderSent
+      ]
+    end
+
+    state_change "Return book" do
+      command Slices.ReturnBook.ReturnBook
+      decider Slices.ReturnBook.Decider
+      produces [Slices.ReturnBook.BookReturned]
     end
 
     automation "Send reminder" do
-      processor SendReminder.Processor, name: "Reminder sender"
+      processor Slices.SendReminder.Processor, name: "Reminder sender"
       todo "Overdue loans to remind"
-      command SendReminder.SendReminder
-      decider SendReminder.Decider
-      produces SendReminder.ReminderSent
+      command Slices.SendReminder.SendReminder
+      decider Slices.SendReminder.Decider
+      produces [Slices.SendReminder.ReminderSent]
     end
   end
 end
