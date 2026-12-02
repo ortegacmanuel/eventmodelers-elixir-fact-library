@@ -56,6 +56,10 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# The architecture rules (`Datumo.Rules`). `model:` is the event model in code;
+# the `:board_model` rule and `mix datumo.validate` compare it with the board.
+config :library, Datumo.Rules, model: Library.Model
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"
