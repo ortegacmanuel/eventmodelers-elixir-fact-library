@@ -5,17 +5,26 @@ lets an agent implement a slice without anyone having to review where each file
 goes or what each thing is called.
 
 Domain events live in `lib/library/slices/<slice>/`, one per file. The framework
-is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.ex`,
-`state_change.ex`, `state_view.ex`, `event.ex`, `command.ex`.
+is [Datumo](https://hexdocs.pm/datumo) (`{:datumo, "~> 0.7.1"}`; this blueprint is
+written for 0.7.1). Its source is in `deps/datumo/lib/datumo/` — read it before
+your first slice: `decide.ex`, `reader.ex`, `state_change.ex`, `state_view.ex`,
+`event.ex`, `command.ex`, `scenario.ex`, `model.ex`, `model/scenarios.ex`.
 
 ## File constraints
 
 - **Strict path:** work inside `lib/library/slices/<slice>/*` and
-  `test/library/slices/<slice>/*`. Nothing else, unless the skill you're running
+  `test/library/slices/<slice>/*` (only `@moduletag :extra` tests), plus the
+  slice's block in `lib/library/model.ex`. Nothing else, unless the skill you're running
   says so explicitly.
 - **One slice, one folder.** Never files from two slices mixed together.
-- **Don't touch `lib/library/` (the framework)** or `lib/library_web/` unless
-  asked. This kit doesn't build screens — see below.
+- **`config :library, Datumo.Rules` is the project's, not the loop's.** Never add
+  a slice to `pending:`, a module to `domain:` or a rule to `off:` to get past a
+  failing rule: fix the slice. Taking an entry *out* of `pending:` once the
+  slice complies is expected (the rule fails until you do).
+- **`lib/library/model.ex` is written slice by slice**: you declare the slice
+  you're building (step 3 below) and touch no other slice's entry.
+- **Don't touch `deps/datumo/` (the framework), `lib/library/application.ex`**
+  or `lib/library_web/` unless asked. This kit doesn't build screens — see below.
 
 ## Standards
 
@@ -40,6 +49,18 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
 
 ## Architecture rules
 
+- **The event model is code.** `lib/library/model.ex` (`use Datumo.Model`)
+  declares every built slice in the board's words: a `state_change` with its
+  command, decider and events, a `state_view` with its read model and the
+  events it reads, an `automation` with its processor and to-do list. It's
+  checked when it compiles (a decider that isn't a `Datumo.StateChange`, an
+  event a view reads that no slice produces…). Datumo doesn't know this board:
+  this kit translates it. `node .build-kit/lib/datumo-reference.cjs` writes
+  the board's built slices as a Datumo **reference model**
+  (`.build-kit/model.json`), and `mix datumo.validate` (and the
+  `:reference_model` rule) compare the model in code with it: same slices,
+  same names, same event tags. That's why the names below matter.
+
 - **A slice's pure module is named for its role.** A write slice has a
   `Decider` (`decider.ex`): it decides whether a command becomes events. A read
   slice has a `ReadModel` (`read_model.ex`): it folds the events into what a
@@ -52,7 +73,7 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
   `Decider`: `query`, `initial_state`, `apply_event`, `execute`, and when needed
   `next_query` and an overridden `append_condition`. A `ReadModel`: `query`,
   `initial_state`, `apply_event`, and when needed `next_query` and `project`.
-  No other `def` or `defp`; `slice_contract_test.exs` enforces it.
+  No other `def` or `defp`; the `:slice_contract` rule (`Datumo.Rules`) enforces it.
 - **Every read model goes through `Datumo.StateView.read/3`**: `context.ex` is
   one line.
 - **Every write goes through `Datumo.Decide.execute/4`.** Never call
@@ -65,40 +86,47 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
   board — read as raw maps (`%{"event_type" => ..., "event_data" => ...}`),
   never another slice's struct. No view calls another view; no module outside
   `slices/` folds events for several slices: each slice folds its own.
-  - **The one exception is an automation's `processor.ex`:** it may call the
-    `Context` of its queue (always through `pending/0`), of the slice whose
-    command it issues and of a view it consults — always the `Context`, never a
-    `Decider`, a `ReadModel` or a struct. What it
+  - **An automation's `processor.ex`** (`use Datumo.Processor`) names only its
+    own slice's command: `work(row)` returns it and Datumo decides it with the
+    model's decider. Its queue comes from the model's `todo`, never from a
+    `Context`. If it must consult another view, it calls that view's
+    `Context` — never a `Decider`, a `ReadModel` or a struct — and what it
     reads that way is not in the command's append condition, so any rule that
     matters is checked again in that command's `execute/2`.
   - **Declared domain modules** are shared knowledge that folds no events: a
     catalogue, a version, a calendar rule. They are pure (no store, no clock)
-    and listed in `test/library/slice_isolation_test.exs`. Declaring one is the
-    project's decision, never the loop's: if you need one, `request-feedback`.
+    and listed under `domain:` in `config :library, Datumo.Rules`. Declaring one
+    is the project's decision, never the loop's: if you need one, `request-feedback`.
 
-  `slice_isolation_test.exs` enforces all of it.
+  The `:slice_isolation` rule (`Datumo.Rules`, run by
+  `test/library/rules_test.exs`) enforces all of it.
 - **Pure `append` by default.** Re-evaluating must be free; the last event in
   log order wins.
 
 ## Which tests get written
 
-- **The board's scenarios, and nothing else.** One file per slice,
-  `test/library/slices/<slice>/decider_test.exs` (a write slice) or
-  `read_model_test.exs` (a read slice), with one `describe` per scenario,
-  titled exactly as on the board:
-  - a write slice: `given(events) |> decide(Decider, cmd) |> expect(then)` — the
-    events, or the `SPEC_ERROR`'s atom;
-  - a read slice: `given(events) |> read(ReadModel, args) |> expect(then)`.
+- **The board's scenarios, and nothing else — in the model, not in tests.**
+  Each slice's `lib/library/slices/<slice>/scenarios.ex` (`use
+  Datumo.Model.Scenarios`), linked from its block in the model (`scenarios
+  Slices.<Slice>.Scenarios`), has one `scenario` per board scenario, titled
+  exactly as on the board:
+  - a write slice: `given events` / `decide cmd` / `expect then` — the events,
+    or `{:error, :<reason>}` for a `SPEC_ERROR`;
+  - a read slice: `given events` / `read args` / `expect then`.
 
-  `given`, `decide`, `read` and `expect` come from `Datumo.Scenario`
-  (`test/support/scenario.ex`): the `given` is stored with the production tags
-  and read through the slice's own `query/1` and `next_query/1`, so a wrong
-  query fails the scenario. No helper functions in the tests, and never a
-  hand-folded state.
+  `test/library/model_test.exs` (`use Datumo.Model.Test`) runs every scenario
+  through `Datumo.Scenario` (`deps/datumo/lib/datumo/scenario.ex`): the
+  `given` is stored with the production tags and read through the slice's own
+  `query/1` and `next_query/1`, so a wrong query fails the scenario. The model
+  checks each scenario when it compiles, and `mix datumo.validate` compares
+  them with the board (title, `given`, command, `then`, error). No helper
+  functions, never a hand-folded state.
 
-  No test outside a `describe`, and none of the command's shape, the initial
-  state, the tags or the order of arrival. `test/library/scenario_tests_test.exs`
-  enforces it against `slice.json`.
+  Slices built before 0.7.1 may still have `decider_test.exs` /
+  `read_model_test.exs` with one `describe` per scenario; `node
+  .build-kit/lib/check-scenarios.cjs` checks those (what doesn't comply yet is
+  in `.build-kit/pending.json`, and the list only shrinks). A slice moved to
+  `scenarios.ex` loses its scenario test files.
 - **Never tests of screens, controllers or plugs** (`test/library_web/`): they
   aren't written and aren't rebuilt.
 - Anything that is not one of those — the mapping of an external response, a
@@ -128,7 +156,14 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
    hints, into the same `.build-kit/.slices/` and the same folder names.
 
 1. Read `.build-kit/.slices/<context>/<slice>/slice.json`.
-2. Work out the shape and call the skill:
+2. **Declare the slice in the model first.** In `lib/library/model.ex`, in its
+   chapter, in the board's words: a `state_change` (command, decider,
+   `produces`), a `state_view` (read model, `reads`) or an `automation`
+   (processor, `todo` — `todo :none` when the board draws no to-do list —
+   command, decider, `produces`), and `scenarios Slices.<Slice>.Scenarios`.
+   Module names follow the blueprint below. It won't compile until the slice's
+   modules exist: it's the spec you build to.
+3. Work out the shape and call the skill:
    - `sliceType == "TRANSLATION"` → read `description` and `notes`; default to
      `/build-automation`. In this stack translation happens **inline** inside
      the processor, never as a separate slice.
@@ -139,13 +174,42 @@ is in `lib/library/` — read it before your first slice: `decide.ex`, `reader.e
    - non-empty `processors` → `/build-automation`
    - non-empty `readmodels` or `queries` → `/build-state-view`
    - default (has `commands` / `events`) → `/build-state-change`
-3. Follow the whole skill. Don't deviate.
-4. **Verify against `slice.json`**: every command field, every event field and
+4. Follow the whole skill. Don't deviate.
+5. **Verify against `slice.json`**: every command field, every event field and
    every specification must appear in the code. If it isn't in `slice.json` it
    must not be in the code — with **one exception**, generated fields, below.
-5. `mix precommit` (compiles with `--warnings-as-errors`, formats, runs tests).
+6. **The scenarios from the board.** Once the slice's command, events and read
+   model compile, write its `scenarios.ex` from the board:
+
+   ```
+   mix run .build-kit/lib/scenarios_from_board.exs "<Slice Name>" --write
+   ```
+
+   One `scenario` per specification, with the board's example values cast to
+   each field's type (the command's Ecto schema, else the board's type). Read
+   what it says on stderr: a field the struct doesn't have is a naming slip in
+   the code or on the board. A view's rows keep dates as strings; if the read
+   model returns a `Date`, fix that value by hand. Never change a value or a
+   title to make a scenario pass: a scenario that fails is the slice not doing
+   what the board says.
+7. **Check the model against the board.** Refresh the reference and compare:
+
+   ```
+   node .build-kit/lib/datumo-reference.cjs --include "<Slice Name>" && mix datumo.validate
+   node .build-kit/lib/check-scenarios.cjs
+   ```
+
+   (`--include`: the board doesn't have the slice as `Done` yet.) The slice
+   you're building must not appear in either output. If it does,
+   the model or the code is off the board (a name, an event, a read, a tag):
+   fix it; never add it to `pending:` or `.build-kit/pending.json`.
+8. `mix precommit` (compiles with `--warnings-as-errors`, formats, runs tests).
    Then the slice's own tests.
-6. If it passes: `git commit -m "feat: <Slice Name>"` and set status `Done`.
+9. If it passes, two commits — the slice, then the model (the commit hook
+   keeps `lib/library/*.ex` out of slice commits):
+   `git commit -m "feat: <Slice Name>"` with the slice's folders, then
+   `git commit -m "model: <Slice Name>"` with `lib/library/model.ex`. Set the
+   status `Done`.
 
 ## Three rules `slice.json` doesn't tell you
 
@@ -366,27 +430,24 @@ lib/library/slices/<slice>/
 ├── <event>.ex         # @derive {Datumo.Event, type:, tags:} + defstruct
 ├── decider.ex         # use Datumo.StateChange — the invariants (write slices)
 ├── read_model.ex      # @behaviour Datumo.StateView — the fold    (read slices)
-├── context.ex         # public API: generate, build, Decide.execute
-└── processor.ex       # automations only: GenServer polling the TODO queue
+├── context.ex         # public API: generate, build, Decide.execute (not for an automation)
+├── processor.ex       # automations only: use Datumo.Processor, work(row) → command
+└── scenarios.ex       # the board's specifications (Datumo.Model.Scenarios)
 
-test/library/slices/<slice>/
-├── decider_test.exs   # the board's specifications, through the Decider
-└── read_model_test.exs  # …or through the ReadModel, for a read slice
 ```
 
 A read slice is two files: `read_model.ex` and `context.ex`.
 
 **A `Context` exposes its role's function, always with the same name**, so a
-screen, a controller or an automation can call it before the slice is built —
+screen or a controller can call it before the slice is built —
 the slice's name is already in the module:
 
 | slice | function | e.g. |
 |---|---|---|
 | write | `execute/1` — params in, `{:ok, id}` or `{:error, _}` out | `LendBook.Context.execute(params)` |
 | read | `read/0` or `read/1`, with the read model's args | `Catalogue.Context.read()` |
-| TODO queue | `pending/0` | `OverdueLoans.Context.pending()` |
 
-`context_api_test.exs` fails on a `context.ex` without it.
+The `:context_api` rule (`Datumo.Rules`) fails on a `context.ex` without it.
 
 **Once you have a slice built, read it before the next one.** Existing code
 beats these templates: if they diverge, the template is stale.

@@ -5,6 +5,9 @@ description: Implements a slice whose trigger is an inbound external event — a
 
 # Build a webhook slice
 
+Written for **Datumo 0.6** (`{:datumo, "~> 0.6"}`). The framework's source is in
+`deps/datumo/lib/datumo/`; its docs at https://hexdocs.pm/datumo.
+
 > First, read the slice definition from `.slices/{Context}/{slicename}/slice.json` before doing anything else
 > (in this kit, `.build-kit/.slices/…`). That file is the **source of
 > truth**. Never invent fields that aren't there.
@@ -26,13 +29,13 @@ The difference isn't "there's an external system": it's **who starts**.
 
 | | who starts | entry point |
 |---|---|---|
-| **Automation** | us, polling a TODO queue | `processor.ex` (GenServer) |
+| **Automation** | us, working a TODO queue | `processor.ex` (`use Datumo.Processor`) |
 | **Webhook** | the external system, whenever it likes | a **Phoenix controller** |
 
 If the slice describes something that *arrives at us* — a payment confirmation, a
 result another service computed and returns later, a status change in another
-system — it's a webhook. And then **there is no processor**: there's nothing to
-poll, because we aren't the ones asking.
+system — it's a webhook. And then **there is no processor**: there's no queue to
+work, because we aren't the ones asking.
 
 A common mistake is standing up a GenServer for this. It's redundant: the caller
 already brings the data.
@@ -183,8 +186,9 @@ And the secret comes from `config/runtime.exs`, never from code.
 
 Two, and neither touches the network:
 
-**`test/library/slices/<slice>/decider_test.exs`** — the board's specifications
-against the pure `Decider`, as in any write slice.
+**`lib/library/slices/<slice>/scenarios.ex`** — the board's specifications
+against the pure `Decider`, as in any write slice (`build-state-change`,
+step 7).
 
 **`test/library_web/controllers/<slice>_webhook_controller_test.exs`** — with
 `ConnCase`, pinning down what's specific to a webhook:
@@ -210,7 +214,7 @@ mix test test/library/slices/<slice>/ test/library_web/controllers/
 ## Final check against `slice.json`
 
 - [ ] The four write files exist, built with `/build-state-change`.
-- [ ] **There is no processor.** If you wrote a GenServer, this slice wasn't a
+- [ ] **There is no processor.** If you wrote one, this slice wasn't a
       webhook.
 - [ ] **One domain event**, not a "webhook received" one.
 - [ ] Field names are domain names, not the provider's.

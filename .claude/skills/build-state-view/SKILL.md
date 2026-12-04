@@ -5,6 +5,9 @@ description: Implements a read slice (a read model folded from events, no tables
 
 # Build a read slice
 
+Written for **Datumo 0.6** (`{:datumo, "~> 0.6"}`). The framework's source is in
+`deps/datumo/lib/datumo/`; its docs at https://hexdocs.pm/datumo.
+
 > First, read the slice definition from `.slices/{Context}/{slicename}/slice.json` before doing anything else
 > (in this kit, `.build-kit/.slices/…`). That file is the **source of
 > truth** for every field and every piece of metadata. Never invent fields that
@@ -71,8 +74,8 @@ defmodule Library.Slices.<Slice>.ReadModel do
 
   @impl true
   def query(<key>) do
-    Fact.QueryItem.types(["<EventA>", "<EventB>"])
-    |> Fact.QueryItem.tags(["<entity>:#{<key>}"])
+    Datumo.Query.types(["<EventA>", "<EventB>"])
+    |> Datumo.Query.tags(["<entity>:#{<key>}"])
   end
 
   @impl true
@@ -111,7 +114,7 @@ when none are new.
 @impl true
 def next_query(state) do
   for id <- state.reception_ids,
-      do: Fact.QueryItem.types(["ReceptionRegistered"]) |> Fact.QueryItem.tags(["reception:#{id}"])
+      do: Datumo.Query.types(["ReceptionRegistered"]) |> Datumo.Query.tags(["reception:#{id}"])
 end
 ```
 
@@ -153,7 +156,7 @@ them. `mapping` is the only place they appear.
 
 ### The tag scopes the view
 
-`Fact.QueryItem.tags(["check:#{id}"])` answers "how is **this one** doing".
+`Datumo.Query.tags(["check:#{id}"])` answers "how is **this one** doing".
 `tags(["session:#{id}"])` answers "what did **I** ask for". Different views even
 though they fold the same events, and the board usually has both.
 
@@ -161,8 +164,9 @@ The tag comes from the same rule as on the write side: fields with
 `idAttribute: true`. If you don't know which one scopes this view, look at which
 read model field is the `idAttribute`.
 
-**Exception: a TODO queue isn't scoped by tag.** Its consumer is a processor,
-which has no session or any other identity to filter by. The query goes by types
+**Exception: a TODO queue isn't scoped by tag.** Its consumer is a processor
+(`Datumo.Processor`, which reads it through the model's `todo`), with no
+session or any other identity to filter by. The query goes by types
 alone, and that's correct — say so in a one-line comment on `query/1` so nobody "fixes" it.
 
 > **And you can check which one this is.** Nothing in a read slice's own
@@ -209,63 +213,60 @@ none (`Datumo.StateView.read(db, ReadModel, nil)`).
 One line. `StateView.read/3` reads through `Datumo.Reader` (indexes, never a
 ledger scan), follows `next_query/1` and calls `project/2`.
 
-**A TODO queue — a read model that feeds an AUTOMATION — exposes `pending/0`**,
-whatever its title: the automation is built against that name, often before
-this slice exists (see `/build-automation` Step 1). If what's pending depends on
-the date, the `Context` reads the clock and passes it in; `ReadModel` stays pure.
-
-```elixir
-def pending, do: Datumo.StateView.read(Library.Application.fact_db(), ReadModel, Date.utc_today())
-```
-
-`test/library/automation_queue_test.exs` fails if a processor's queue is built
-without it.
+**A TODO queue — a read model that feeds an AUTOMATION — needs no `context.ex`**
+unless a screen also shows it: `Datumo.Processor` reads it through the
+automation's `todo` in the model (see `/build-automation` Step 1). Its
+`project/2` returns **a list of rows**, one per item of work. If what's pending
+depends on the date, the read model takes it as its argument and the
+processor passes it (`todo_args/0`); `ReadModel` stays pure.
 
 No presentation formatting in `project/2` either: formatted strings, translated
 text and rendering decisions belong to the screen, not the model.
 
 ---
 
-## Step 4 — `read_model_test.exs`
+## Step 4 — `scenarios.ex`
 
-**File:** `test/library/slices/<slice>/read_model_test.exs`
+**Generate it, then read it:** `mix run .build-kit/lib/scenarios_from_board.exs
+"<Slice Name>" --write` writes it from `slice.json` once the slice's modules
+compile (`.build-kit/CLAUDE.md`, step 6). What follows is what it writes, and
+what to check by hand.
+
+**File:** `lib/library/slices/<slice>/scenarios.ex`, linked from the model
+(`scenarios Slices.<Slice>.Scenarios` in the slice's block).
 
 ```elixir
-defmodule Library.Slices.<Slice>.CoreTest do
-  use ExUnit.Case, async: true
+defmodule Library.Slices.<Slice>.Scenarios do
+  use Datumo.Model.Scenarios, slice: "<Slice Name>"
 
-  import Datumo.Scenario
-
-  alias Library.Slices.<Slice>.ReadModel
   alias Library.Slices.<OtherSlice>.<EventA>
 
-  describe "<the specification's literal title>" do
-    test "<what it pins down>" do
-      given([%<EventA>{<entity>_id: "<example>", field: "value"}])
-      |> read(ReadModel, "<example>")
-      |> expect(%{field: "value"})
-    end
+  scenario "<the specification's literal title>" do
+    given [%<EventA>{<entity>_id: "<example>", field: "value"}]
+    read "<example>"
+    expect %{field: "value"}
   end
 end
 ```
 
-- **One `describe` per specification in `slice.json`, with its literal title,
-  and nothing else.** No test outside a `describe`: not the empty state, not
-  the order of arrival, not an event the view ignores. If a case matters, it
-  goes on the board first. `scenario_tests_test.exs` checks the titles against
-  `slice.json`.
-- **`given`, `read`, `expect` — and nothing else.** No helper functions in the
-  test; every event written out. `read/3` runs the same code as
+- **One `scenario` per specification in `slice.json`, with its literal title,
+  and nothing else**: not the empty state, not the order of arrival, not an
+  event the view ignores. If a case matters, it goes on the board first. `mix
+  datumo.validate` compares each scenario's title and `given` with the board's.
+- **`given`, `read`, `expect` — and nothing else**, written literally; `read`
+  takes the read model's args (`nil` when it takes none). The scenarios run as
+  tests through `test/library/model_test.exs`: `read` runs the same code as
   `Datumo.StateView.read/3` — `query/1`, `next_query/1`, the fold and
   `project/2` — over the `given`, stored with the production tags. A query that
   doesn't select an event the scenario needs fails it, and the failure lists the
-  `given` events nothing read. No store, no `Context`.
+  `given` events nothing read.
 - **The `given` events are the event structs** of the slices that write them
-  (only `lib/` is held to slice isolation). An event with no struct in the app
-  goes in as `%{type: "<Event>", data: %{...}, tags: ["<entity>:<id>"]}`.
-- **The data comes from the scenario**: the `given` are the events, and the
-  scenario's `then` is the pattern `expect/2` matches (a map names only the keys
-  the scenario pins down).
+  (`scenarios.ex` is outside slice isolation). An event with no struct in the
+  app goes in as `%{type: "<Event>", data: %{...}, tags: ["<entity>:<id>"]}`,
+  its type in the model's `produced_elsewhere`.
+- **The data comes from the scenario**, cast to each field's type: the `given`
+  are the events, and the scenario's `then` is the pattern `expect` matches (a
+  map names only the keys the scenario pins down).
 - **Never compare `Map.keys/1` against a list.** The order **isn't guaranteed**
   and the assertion fails intermittently — it passes locally and breaks the gate
   later. To pin down a row's keys:
@@ -292,7 +293,7 @@ mix test test/library/slices/<slice>/
 - [ ] Every field in `readmodels[].fields[]` exists in the state or in `shape/1`.
 - [ ] `query/1` names **every** event type that appears in the `mapping:` values.
 - [ ] The `derived:` fields are computed, not stored.
-- [ ] Every `specifications[]` has its `describe`.
+- [ ] Every `specifications[]` has its `scenario` in `scenarios.ex`, and the model links it.
 - [ ] Reads go through `Datumo.Reader.read/2`, not `Fact.read/2`.
 - [ ] If the slice has `screens`, you have **not** written an interface: you have
       written the **screen brief** at `docs/screens/<slice>.md`, as
