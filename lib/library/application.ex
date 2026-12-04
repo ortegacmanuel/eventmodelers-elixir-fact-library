@@ -19,10 +19,11 @@ defmodule Library.Application do
       # The event store: files, no database. Before the Endpoint, so nothing can
       # serve a request against a store that isn't up.
       {Fact.Supervisor, databases: [fact_path]},
-      # For slice work that must not block the caller — an automation slice's
-      # external calls run as tasks under here.
-      {Task.Supervisor, name: Library.TaskSupervisor},
-      {Library.Slices.SendReminder.Processor, Application.get_env(:library, :send_reminder, [])},
+      # The automations of the model, each a `Datumo.Processor`.
+      {Datumo.App,
+       model: Library.Model,
+       store: &fact_db/0,
+       config: Application.get_env(:library, Datumo.App, [])},
       LibraryWeb.Endpoint
     ]
 

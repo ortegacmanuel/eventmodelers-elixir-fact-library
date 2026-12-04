@@ -30,4 +30,4 @@ config :library, fact_path: "data/test/fact_db"
 #
 #     config :library, :my_automation_slice, start?: false
 
-config :library, :send_reminder, start?: false
+config :library, Datumo.App, start?: false
