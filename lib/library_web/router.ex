@@ -33,7 +33,9 @@ defmodule LibraryWeb.Router do
 
     forward "/api", Datumo.Web,
       model: Library.Model,
-      openapi: [security_schemes: %{"bearer" => %{"type" => "http", "scheme" => "bearer"}}]
+      openapi: [security_schemes: %{"bearer" => %{"type" => "http", "scheme" => "bearer"}}],
+      # The page to try the API (/api/docs), where the dev routes are.
+      docs: Application.compile_env(:library, :dev_routes, false)
   end
 
   # Enable LiveDashboard in development
