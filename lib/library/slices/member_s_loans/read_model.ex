@@ -44,6 +44,9 @@ defmodule Library.Slices.MemberSLoans.ReadModel do
 
   def apply_event(state, _), do: state
 
+  @impl true
+  def args(params), do: params["member_id"]
+
   # Open loans in the order they were lent.
   @impl true
   def project(state, _member_id) do

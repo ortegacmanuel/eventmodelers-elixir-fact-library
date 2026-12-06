@@ -27,10 +27,11 @@ defmodule LibraryWeb.Router do
     end
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", LibraryWeb do
-  #   pipe_through :api
-  # end
+  # The model as JSON, checked as the screens are (`Datumo.Web`).
+  scope "/" do
+    pipe_through :api
+    forward "/api", Datumo.Web, model: Library.Model
+  end
 
   # Enable LiveDashboard in development
   if Application.compile_env(:library, :dev_routes) do

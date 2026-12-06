@@ -20,6 +20,8 @@ if System.get_env("PHX_SERVER") do
   config :library, LibraryWeb.Endpoint, server: true
 end
 
+config :library, :api_token, System.get_env("LIBRARY_API_TOKEN")
+
 config :library, LibraryWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
