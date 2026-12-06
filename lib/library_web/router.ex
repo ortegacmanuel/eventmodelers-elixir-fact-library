@@ -30,7 +30,10 @@ defmodule LibraryWeb.Router do
   # The model as JSON, checked as the screens are (`Datumo.Web`).
   scope "/" do
     pipe_through :api
-    forward "/api", Datumo.Web, model: Library.Model
+
+    forward "/api", Datumo.Web,
+      model: Library.Model,
+      openapi: [security_schemes: %{"bearer" => %{"type" => "http", "scheme" => "bearer"}}]
   end
 
   # Enable LiveDashboard in development
