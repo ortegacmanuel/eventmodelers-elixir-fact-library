@@ -1,11 +1,12 @@
 defmodule LibraryWeb.ReturnBookLive do
   use LibraryWeb, :live_view
 
-  alias Library.Slices.{Catalogue, ReturnBook}
+  alias Library.Slices.ReturnBook
 
   @impl true
   def mount(params, _session, socket) do
-    on_loan = Enum.reject(Catalogue.Context.read(), & &1.available)
+    on_loan =
+      Enum.reject(Library.Model.read("Catalogue", nil, socket.assigns.actor), & &1.available)
 
     {:ok,
      socket
@@ -20,8 +21,8 @@ defmodule LibraryWeb.ReturnBookLive do
     do: {:noreply, assign_form(socket, params, :validate)}
 
   def handle_event("save", %{"return" => params}, socket) do
-    case ReturnBook.Context.execute(params) do
-      {:ok, _loan_id} ->
+    case Library.Model.execute("Return book", params, socket.assigns.actor) do
+      {:ok, _events} ->
         {:noreply,
          socket
          |> put_flash(:info, "The book is back and available.")

@@ -5,6 +5,8 @@ defmodule LibraryWeb.DomainErrors do
   def message(:member_holds_two_books), do: "This member already holds two books."
   def message(:book_not_lent), do: "That book isn't on loan."
 
+  def message(:forbidden), do: "You can't do that here."
+
   def message(:store_unavailable),
     do: "Nothing was saved: the library's records aren't reachable. Try again."
 end

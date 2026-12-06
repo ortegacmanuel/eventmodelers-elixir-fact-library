@@ -43,6 +43,7 @@ npm-debug.log
 !.build-kit/CLAUDE.md
 !.build-kit/LEARNED.md
 !.build-kit/AGENTS.md
+!.build-kit/access.json
 !.build-kit/.slices/
 !.build-kit/lib/
 .build-kit/lib/*

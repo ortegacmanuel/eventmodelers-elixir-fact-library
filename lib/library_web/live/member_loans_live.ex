@@ -1,8 +1,6 @@
 defmodule LibraryWeb.MemberLoansLive do
   use LibraryWeb, :live_view
 
-  alias Library.Slices.MemberSLoans
-
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
@@ -14,7 +12,11 @@ defmodule LibraryWeb.MemberLoansLive do
   @impl true
   def handle_params(params, _uri, socket) do
     member_id = String.trim(params["member_id"] || "")
-    loans = if member_id == "", do: [], else: MemberSLoans.Context.read(member_id)
+
+    loans =
+      if member_id == "",
+        do: [],
+        else: Library.Model.read("Member's loans", member_id, socket.assigns.actor)
 
     {:noreply,
      socket

@@ -1,11 +1,12 @@
 defmodule LibraryWeb.LendBookLive do
   use LibraryWeb, :live_view
 
-  alias Library.Slices.{Catalogue, LendBook}
+  alias Library.Slices.LendBook
 
   @impl true
   def mount(params, _session, socket) do
-    available = Enum.filter(Catalogue.Context.read(), & &1.available)
+    available =
+      Enum.filter(Library.Model.read("Catalogue", nil, socket.assigns.actor), & &1.available)
 
     {:ok,
      socket
@@ -20,8 +21,8 @@ defmodule LibraryWeb.LendBookLive do
     do: {:noreply, assign_form(socket, params, :validate)}
 
   def handle_event("save", %{"loan" => params}, socket) do
-    case LendBook.Context.execute(params) do
-      {:ok, _loan_id} ->
+    case Library.Model.execute("Lend book", params, socket.assigns.actor) do
+      {:ok, _events} ->
         {:noreply,
          socket
          |> put_flash(:info, "Lent to #{params["member_id"]} until #{params["due_on"]}.")

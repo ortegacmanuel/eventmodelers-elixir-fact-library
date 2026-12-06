@@ -17,12 +17,14 @@ defmodule LibraryWeb.Router do
   scope "/", LibraryWeb do
     pipe_through :browser
 
-    live "/", CatalogueLive
-    live "/books/new", AddBookLive
-    live "/books/correct-title", CorrectBookTitleLive
-    live "/loans/new", LendBookLive
-    live "/returns/new", ReturnBookLive
-    live "/members/loans", MemberLoansLive
+    live_session :librarian, on_mount: LibraryWeb.Librarian do
+      live "/", CatalogueLive
+      live "/books/new", AddBookLive
+      live "/books/correct-title", CorrectBookTitleLive
+      live "/loans/new", LendBookLive
+      live "/returns/new", ReturnBookLive
+      live "/members/loans", MemberLoansLive
+    end
   end
 
   # Other scopes may use custom stacks.

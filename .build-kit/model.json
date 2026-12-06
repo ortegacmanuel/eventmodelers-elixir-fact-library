@@ -20,6 +20,7 @@
               ]
             }
           ],
+          "access": "librarian",
           "scenarios": [
             {
               "name": "A book is added to the catalogue",
@@ -43,6 +44,7 @@
             "BookReturned",
             "BookTitleCorrected"
           ],
+          "access": "librarian",
           "scenarios": [
             {
               "name": "Every added book, with whether it can be lent",
@@ -87,6 +89,7 @@
               ]
             }
           ],
+          "access": "librarian",
           "scenarios": [
             {
               "name": "The title of an added book is corrected",
@@ -122,6 +125,7 @@
               ]
             }
           ],
+          "access": "librarian",
           "scenarios": [
             {
               "name": "An added book is lent to a member",
@@ -197,6 +201,7 @@
             "BookReturned",
             "BookTitleCorrected"
           ],
+          "access": "librarian",
           "scenarios": [
             {
               "name": "A member's open loans, with the book's current title",
@@ -269,6 +274,7 @@
               ]
             }
           ],
+          "access": "librarian",
           "scenarios": [
             {
               "name": "A lent book is returned",

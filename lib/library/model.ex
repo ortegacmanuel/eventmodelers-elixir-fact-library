@@ -4,8 +4,16 @@ defmodule Library.Model do
   slice as the board's slices are built, and checked when it compiles
   (`Datumo.Model`). `mix datumo.validate` compares it with the board,
   translated by the build kit (`.build-kit/model.json`).
+
+  It is also the entry point: the screens call `execute/3` and `read/3` with
+  the actor (`Library.Identity`). Each slice's `access` comes from the lane
+  its screen sits in on the board (`.build-kit/access.json`); "Overdue loans
+  to remind" has no screen, so only its automation reads it.
   """
-  use Datumo.Model, name: "Lending library"
+  use Datumo.Model,
+    name: "Lending library",
+    store: {Library.Application, :fact_db, []},
+    identity: Library.Identity
 
   alias Library.Slices
 
@@ -15,6 +23,7 @@ defmodule Library.Model do
       decider Slices.AddBook.Decider
       produces [Slices.AddBook.BookAdded]
       scenarios Slices.AddBook.Scenarios
+      access(:librarian)
     end
 
     state_view "Catalogue" do
@@ -28,6 +37,7 @@ defmodule Library.Model do
       ]
 
       scenarios Slices.Catalogue.Scenarios
+      access(:librarian)
     end
 
     state_change "Correct book title" do
@@ -35,6 +45,7 @@ defmodule Library.Model do
       decider Slices.CorrectBookTitle.Decider
       produces [Slices.CorrectBookTitle.BookTitleCorrected]
       scenarios Slices.CorrectBookTitle.Scenarios
+      access(:librarian)
     end
 
     state_change "Lend book" do
@@ -42,6 +53,7 @@ defmodule Library.Model do
       decider Slices.LendBook.Decider
       produces [Slices.LendBook.BookLent]
       scenarios Slices.LendBook.Scenarios
+      access(:librarian)
     end
 
     state_view "Member's loans" do
@@ -55,6 +67,7 @@ defmodule Library.Model do
       ]
 
       scenarios Slices.MemberSLoans.Scenarios
+      access(:librarian)
     end
 
     state_view "Overdue loans to remind" do
@@ -74,6 +87,7 @@ defmodule Library.Model do
       decider Slices.ReturnBook.Decider
       produces [Slices.ReturnBook.BookReturned]
       scenarios Slices.ReturnBook.Scenarios
+      access(:librarian)
     end
 
     automation "Send reminder" do

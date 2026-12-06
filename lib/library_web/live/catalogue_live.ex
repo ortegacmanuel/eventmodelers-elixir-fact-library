@@ -1,11 +1,9 @@
 defmodule LibraryWeb.CatalogueLive do
   use LibraryWeb, :live_view
 
-  alias Library.Slices.Catalogue
-
   @impl true
   def mount(_params, _session, socket) do
-    books = Catalogue.Context.read()
+    books = Library.Model.read("Catalogue", nil, socket.assigns.actor)
 
     {:ok,
      socket

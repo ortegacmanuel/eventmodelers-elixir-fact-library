@@ -17,8 +17,8 @@ defmodule LibraryWeb.AddBookLive do
     do: {:noreply, assign_form(socket, params, :validate)}
 
   def handle_event("save", %{"book" => params}, socket) do
-    case AddBook.Context.execute(params) do
-      {:ok, _book_id} ->
+    case Library.Model.execute("Add book", params, socket.assigns.actor) do
+      {:ok, _events} ->
         {:noreply,
          socket
          |> put_flash(:info, "#{params["title"]} is in the catalogue.")

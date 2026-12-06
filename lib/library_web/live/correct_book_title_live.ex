@@ -1,11 +1,11 @@
 defmodule LibraryWeb.CorrectBookTitleLive do
   use LibraryWeb, :live_view
 
-  alias Library.Slices.{Catalogue, CorrectBookTitle}
+  alias Library.Slices.CorrectBookTitle
 
   @impl true
   def mount(params, _session, socket) do
-    books = Catalogue.Context.read()
+    books = Library.Model.read("Catalogue", nil, socket.assigns.actor)
 
     {:ok,
      socket
@@ -20,8 +20,8 @@ defmodule LibraryWeb.CorrectBookTitleLive do
     do: {:noreply, assign_form(socket, params, :validate)}
 
   def handle_event("save", %{"book" => params}, socket) do
-    case CorrectBookTitle.Context.execute(params) do
-      {:ok, _book_id} ->
+    case Library.Model.execute("Correct book title", params, socket.assigns.actor) do
+      {:ok, _events} ->
         {:noreply,
          socket
          |> put_flash(:info, "The title is now #{params["title"]}.")
